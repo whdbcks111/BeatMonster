@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="ko" data-original="../../../" data-work="../../../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="referrer" content="no-referrer">
+<title>그림 작업실 | BeatMonster</title>
+<link rel="stylesheet" href="workshop.css">
+<script defer src="data/catalog.js"></script>
+<script defer src="data/layouts.js"></script>
+<script defer src="pictures.js"></script>
+<script defer src="stage.js"></script>
+<script defer src="workshop.js"></script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<filter id="wave" color-interpolation-filters="sRGB">
+<feColorMatrix type="matrix" values="0 0 0 0 0.09  0 0 0 0 0.43  0 0 0 0 0.97  -1.7 -1.7 3.4 0 -0.5"/>
+<feComposite in2="SourceAlpha" operator="in"/>
+</filter>
+</defs></svg>
+<header>
+  <div class="brand"><img id="mark" alt="BeatMonster"><h1>그림 작업실</h1></div>
+  <div class="source">
+    <span class="light" id="light"></span><span id="connection" role="status">그림 불러오는 중</span>
+    <button id="clipJump" hidden>저장한 셀 보기</button>
+    <button class="icon" id="reload" data-icon="refresh" title="지금 다시 읽기"></button>
+  </div>
+  <div class="actions">
+    <button id="folder" data-icon="folder">작업 폴더 열기</button>
+    <button class="icon" id="guide" data-icon="help" title="사용법"></button>
+  </div>
+</header>
+<main>
+  <aside id="library" aria-label="그림 목록">
+    <div class="left-top">
+      <div class="heading"><h2>그림 목록</h2><small id="count"></small></div>
+      <label class="search"><span data-icon="search"></span><input id="search" type="search" placeholder="그림, 보스, 스테이지" aria-label="그림 검색"></label>
+      <div id="groups" class="chips" role="group" aria-label="그림 종류"></div>
+      <label class="filter"><input id="only" type="checkbox" checked><span id="scope">이 스테이지에 쓰인 그림</span></label>
+    </div>
+    <div id="assets" tabindex="0" aria-label="그림 고르기"></div>
+  </aside>
+  <section id="bench" aria-label="미리 보기">
+    <div class="topline">
+      <div class="tabs" role="group" aria-label="보기 방식">
+        <button data-view="battle" data-icon="swords" aria-pressed="true">전투</button>
+        <button data-view="page" data-icon="panels">화면 UI</button>
+        <button data-view="solo" data-icon="photo">그림만</button>
+      </div>
+      <span class="spacer"></span>
+      <button id="compare" aria-pressed="false" data-icon="compare" title="가운데 선을 움직여 원본과 비교">원본 비교</button>
+      <button id="expand" class="icon" aria-pressed="false" data-icon="expand" title="미리 보기 넓히기"></button>
+    </div>
+    <div id="bar">
+      <div id="choosePage" hidden><select id="page" aria-label="UI 화면 선택"></select></div>
+      <div class="picker" id="chooseStage">
+        <button class="icon" id="prev" data-icon="left" title="이전 스테이지"></button>
+        <select id="stage" aria-label="스테이지 선택"></select>
+        <button class="icon" id="next" data-icon="right" title="다음 스테이지"></button>
+      </div>
+      <button id="cast" aria-haspopup="dialog" aria-controls="castSheet" title="보스와 탄막 모아 보기"><span data-icon="cast"></span><span id="bossName"></span></button>
+      <div id="soloTools" hidden>
+        <span class="zoom"><button class="icon" id="less" data-icon="minus" title="축소"></button><button id="fit" title="화면에 맞추기">맞춤</button><button class="icon" id="more" data-icon="plus" title="확대"></button></span>
+        <button id="grid" data-icon="grid" aria-pressed="false" title="파란색은 기존 원화 범위, 초록색은 캔버스, 점선은 중심입니다.">격자</button>
+        <div class="swatches" role="group" aria-label="바탕색">
+          <button data-bg="check" aria-pressed="true" title="투명 격자"></button><button data-bg="dark" title="어두운 바탕"></button><button data-bg="paper" title="밝은 바탕"></button>
+        </div>
+      </div>
+      <span class="spacer"></span>
+      <button class="icon" id="hud" data-icon="eye" title="체력과 화면 UI" aria-pressed="true"></button>
+      <button class="icon" id="edges" data-icon="spark" title="탄막 테두리와 불빛" aria-pressed="true"></button>
+    </div>
+    <div id="well">
+      <div id="surface" data-bg="check">
+        <canvas id="canvas" width="1280" height="720" aria-label="선택한 그림을 적용한 화면"></canvas>
+        <div class="divider" hidden id="divider">
+          <span>원본</span><span>작업본</span><b></b>
+          <input type="range" min="0" max="1000" value="500" id="split" aria-label="원본과 작업본 경계">
+        </div>
+        <div id="dropzone" hidden>여기에 PNG 놓기</div>
+        <div id="busy" role="status">그림을 읽고 있어요</div>
+      </div>
+    </div>
+    <div id="transport">
+      <div id="timeRow">
+        <button class="icon" id="back" data-icon="back" title="한 칸 뒤로"></button>
+        <button id="play" class="icon primary" data-icon="play" title="재생"></button>
+        <button class="icon" id="step" data-icon="step" title="한 칸 앞으로"></button>
+        <input type="range" id="time" min="0" value="0" step="1" aria-label="장면 위치">
+        <output for="time" id="clock"></output>
+        <select id="rate" aria-label="재생 속도"><option value=".25">0.25배</option><option value=".5">0.5배</option><option value="1" selected>1배</option><option value="1.5">1.5배</option></select>
+      </div>
+      <div id="scenes" aria-label="장면 고르기"></div>
+      <div id="inkTest" role="group" aria-label="같은 그림에 탄막 테두리 씌워 보기" hidden>
+        <button data-role="0" aria-pressed="true">원화</button>
+        <button data-role="1" aria-pressed="false">베기</button>
+        <button data-role="2" aria-pressed="false">방어</button>
+        <button data-role="3" aria-pressed="false">버티기</button>
+        <select id="tipSide" aria-label="검이 닿는 쪽" title="검이 닿는 쪽" hidden>
+          <option value="0">왼쪽</option><option value="1">오른쪽</option>
+          <option value="2">아래쪽</option><option value="3">위쪽</option>
+        </select>
+      </div>
+      <div id="notice"><span data-icon="pointer"></span><span id="hint"></span></div>
+    </div>
+  </section>
+  <aside id="details" aria-label="선택한 그림">
+    <div class="heading"><h2 id="assetTitle">그림</h2><button class="icon" id="locate" data-icon="target" title="목록에서 찾기"></button></div>
+    <div id="proof" data-bg="check">
+      <canvas id="tile" width="520" height="364"></canvas>
+      <button id="showSolo" class="icon" data-icon="zoom" title="크게 보기"></button>
+    </div>
+    <div class="metadata"><span id="size"></span><span id="kind"></span></div>
+    <p id="warning" role="status" hidden></p>
+    <div class="filebox">
+      <button id="copy" class="icon" data-icon="copy" title="파일 경로 복사"></button>
+      <div id="path"></div>
+    </div>
+    <div class="replace">
+      <button id="import" class="primary" data-icon="photo">PNG 바꾸기</button>
+      <button id="reset" data-icon="return" title="임시로 넣은 PNG 빼기">되돌리기</button>
+    </div>
+    <div id="where" hidden>
+      <h3>그림이 나오는 곳</h3>
+      <div id="uses"></div>
+    </div>
+    <div id="anim" hidden>
+      <div class="heading"><h3 id="animTitle">동작</h3><button id="runSheet" class="link" data-icon="play">재생</button></div>
+      <div id="filmstrip"></div>
+      <label class="filter" id="traceRow" hidden><input id="trace" type="checkbox">이전 그림 겹치기</label>
+    </div>
+    <details id="sheet">
+      <summary>시트 나누기</summary>
+      <div class="gridFields">
+        <label>가로 칸<input type="number" id="columns" min="1" max="64"></label>
+        <label>세로 칸<input type="number" id="rows" min="1" max="64"></label>
+        <label>그림 수<input type="number" id="frames" min="1" max="4096"></label>
+        <label>초당 장수<input type="number" id="fps" min="1" max="120"></label>
+      </div>
+      <button id="resetGrid" class="link">처음 설정으로</button>
+    </details>
+  </aside>
+</main>
+<dialog id="castSheet" aria-labelledby="castTitle">
+  <div class="heading">
+    <h2 id="castTitle">보스와 탄막</h2>
+    <div class="tabs" role="group" aria-label="비교할 그림">
+      <button id="castBase" aria-pressed="true" aria-controls="castGrid">대표 그림</button>
+      <button id="castShots" aria-pressed="false" aria-controls="castGrid">기술별 탄막</button>
+    </div>
+    <button data-icon="close" class="icon" id="closeCast" title="닫기"></button>
+  </div>
+  <p>그림을 누르면 그 동작이 나오는 장면에서 멈춰요.</p>
+  <div id="castGrid"></div>
+</dialog>
+<dialog id="help">
+  <div class="heading"><h2>그린 모습 바로 확인하기</h2><button data-icon="close" class="icon" id="closeHelp" title="닫기"></button></div>
+  <ol>
+    <li><b>찾기</b><p>장면에서 고치고 싶은 그림을 누르세요. 오른쪽에 파일 이름과 크기가 나옵니다. 목록에서 고르면 그림이 나오는 장면으로 이동할 수 있습니다.</p></li>
+    <li><b>클립 스튜디오에서 그리기</b><p id="helpPath"></p><p>‘그림만’에서 격자를 켜세요. 파란 선은 기존 원화가 차지한 범위입니다. 보스는 발을 아래쪽에 맞추고 탄은 점선이 만나는 곳에 맞추세요. 초록 선까지 그려도 보입니다. 내보낼 때는 캔버스를 자르지 마세요. 시트는 첫 줄의 왼쪽부터 읽습니다. 한 장을 고르고 ‘이전 그림 겹치기’를 켜면 동작이 어떻게 이어지는지 볼 수 있어요.</p></li>
+    <li><b>탄막 테두리 확인하기</b><p>‘그림만’에서 베기, 방어, 버티기를 골라 보세요. 버티기는 검이 닿을 쪽도 고를 수 있습니다. 두 손가락이나 휠로 확대하고 ‘맞춤’으로 돌아갑니다.</p></li>
+    <li><b>바뀐 그림 비교하기</b><p>‘원본 비교’를 켜고 경계선을 움직여 보세요. 다른 폴더의 PNG 한 장을 끌어다 놓으면 선택한 그림이 어떻게 바뀌는지 볼 수 있어요. 이 페이지는 그림을 저장하거나 외부로 보내지 않습니다.</p></li>
+  </ol>
+  <p>‘작업 폴더 열기’로 Assets 사본이나 맵의 level.json과 images가 있는 폴더를 선택할 수 있습니다. 연결한 폴더를 다시 누르면 연결을 끊습니다.</p>
+  <p>전투는 Unity에서 기록한 위치를 초당 15장으로 보여 줍니다. 날씨, 발광과 셰이더, 글꼴은 게임과 조금 다릅니다. 실제 판정과 음악은 게임에서 확인하세요.</p>
+  <p class="keys"><kbd>Space</kbd> 재생과 정지 <kbd>←</kbd> <kbd>→</kbd> 한 칸씩 <kbd>C</kbd> 비교 <kbd>Esc</kbd> 돌아가기</p>
+</dialog>
+<input id="pickFile" type="file" accept="image/png,.png" hidden>
+<input id="pickFolder" type="file" webkitdirectory multiple hidden>
+<div id="toast" role="status" hidden></div>
+<noscript>그림 작업실을 열려면 브라우저에서 자바스크립트를 허용하세요.</noscript>
+</body>
+</html>

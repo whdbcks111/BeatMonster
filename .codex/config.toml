@@ -1,0 +1,10 @@
+[mcp_servers.pixelfx]
+command = "node"
+# 하위 폴더에서 연 세션도 같은 저장소의 서버를 실행한다.
+args = ["-e", '''
+const { execFileSync } = require('node:child_process')
+const { pathToFileURL } = require('node:url')
+const root = execFileSync('git', ['rev-parse', '--show-toplevel'], {encoding: 'utf8', windowsHide: true}).trim()
+process.chdir(root)
+import(pathToFileURL('Tools/Art/PixelFX/mcp.mjs'))
+''']

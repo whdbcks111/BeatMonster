@@ -1,0 +1,4 @@
+interface:
+  display_name: "BeatMonster 레벨 에디터"
+  short_description: "런타임 UI Toolkit과 채보 편집, 저장 및 미리보기를 점검합니다"
+  default_prompt: "$beatmonster-uitk 스킬로 편집한 연출이 저장 후에도 게임에서 똑같이 재생되는지 확인해 주세요."

@@ -1,0 +1,4 @@
+interface:
+  display_name: "비트몬스터 애니메이션 작화"
+  short_description: "플레이어와 보스 원화를 클립 스튜디오용 타임라인으로 준비"
+  default_prompt: "$beatmonster-clip으로 새 작화 폴더에 플레이어와 보스의 .clip을 만들고 원화를 대조해 줘."

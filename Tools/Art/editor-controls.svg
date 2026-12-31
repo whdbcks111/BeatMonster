@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="448" viewBox="0 0 192 168" color="#fff" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round">
+  <path id="menu" d="M4 6h16M4 12h16M4 18h16"/>
+  <g id="library" transform="translate(24)">
+    <path d="M4 20V4h5v16zm0-5h5m4-10 4-1 4 15-4 1zm3 10 4-1"/>
+  </g>
+  <path id="undo" transform="translate(48)" d="M9 4 3 10l6 6M4 10h9q7 0 7 7v2"/>
+  <path id="redo" transform="translate(72)" d="m15 4 6 6-6 6m5-6h-9q-7 0-7 7v2"/>
+  <path id="wave" transform="translate(96)" d="M3 11v3M7.5 7v11M12 3v18m4.5-14v9m4.5-6v4"/>
+  <path id="loop" transform="translate(120)" d="M3 12v-1q0-5 5-5h11M16 3l4 3-4 3m5 3v1q0 5-5 5H5m3-3-4 3 4 3"/>
+  <path id="click" transform="translate(144)" d="M15 10l3.5 10H4L9 4h4l.6 2M6 16h11m-6 0L20 4m-5 3 4 3"/>
+  <g id="auto" transform="translate(168)">
+    <rect x="4" y="7" width="16" height="13" rx="3"/>
+    <path d="M12 7V3m-1 0h2m-4 9v3m6-3v3M2 12v3m20-3v3"/>
+  </g>
+  <g transform="translate(0 24)">
+    <path id="lanes" d="M4 5h6m4 0h6M4 12h2m5 0h9M4 19h9m4 0h3"/>
+    <path id="collapse" transform="translate(24)" d="m8 3 4 4 4-4M3 12h18m-13 9 4-4 4 4"/>
+    <path id="quantize" transform="translate(48)" d="M12 3v18M2 12h6l-3-3m3 3-3 3m17-3h-6l3 3m-3-3 3-3"/>
+    <path id="join" transform="translate(72)" d="M9 16H8a4 4 0 0 1 0-8h1m6 0h1a4 4 0 0 1 0 8h-1M8 12h8"/>
+    <g id="hold" transform="translate(96)">
+      <path d="m3 7 5-2 5 2v4q0 6-5 8-5-2-5-8zm10 5h8m0-5v10"/>
+    </g>
+    <path id="sound" transform="translate(120)" d="M3 9h4l5-5v16l-5-5H3zm13 0q2 3 0 6m3-10q5 7 0 14"/>
+    <path id="history" transform="translate(144)" d="M3 4v6h5M3.5 9a9 9 0 1 1 .4 7M12 7v5l4 2"/>
+    <path id="review" transform="translate(168)" d="m3 6 2 2 4-5m-6 14 2 2 4-5M13 6h8m-8 11h8"/>
+  </g>
+  <g transform="translate(0 48)">
+    <path id="map" d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3zm6-3v15m6-12v15"/>
+    <g id="chart" transform="translate(24)">
+      <path d="M9 16V6l11-3v12M9 10l11-3"/>
+      <ellipse cx="6" cy="17.5" rx="3.2" ry="2.6" fill="currentColor"/>
+      <ellipse cx="17" cy="15" rx="3.2" ry="2.6" fill="currentColor"/>
+    </g>
+    <path id="stage" transform="translate(48)" d="M3 4h18v16H3zm0 13 5-6 4 4 3-4 6 7M15 8h.1"/>
+    <path id="tempo" transform="translate(72)" d="M3 13h4l3-9 5 16 3-9 1 2h2"/>
+    <path id="tune" transform="translate(96)" d="M4 6h4m4 0h8M4 12h9m4 0h3M4 18h2m4 0h10M10 4v4m5 2v4m-7 2v4"/>
+    <path id="layers" transform="translate(120)" d="m3 8 9-5 9 5-9 5zm0 4 9 5 9-5M3 16l9 5 9-5"/>
+    <path id="motion" transform="translate(144)" d="M4 20Q4 3 20 6m-4-4 4 4-4 4M2 17h5v5H2z"/>
+    <path id="filter" transform="translate(168)" d="M3 5h18v13H3zm4 16h10m-5-3v3m0-13v7m-3-3.5h6"/>
+  </g>
+  <g transform="translate(0 72)">
+    <path id="split" d="M3 12h5l6-7h6m-5-3 5 3-5 3M8 12l6 7h6m-5-3 5 3-5 3"/>
+    <g id="pattern" transform="translate(24)">
+      <circle cx="6" cy="6" r="3"/><circle cx="18" cy="18" r="3"/><path d="M12 6h9m-3-3v6M6 14v6m-3-3h6"/>
+    </g>
+    <path id="insert" transform="translate(48)" d="M12 4v16M4 12h16"/>
+    <path id="back" transform="translate(72)" d="m11 5-7 7 7 7m-7-7h16"/>
+    <path id="accept" transform="translate(96)" d="m4 12 5 5L20 6"/>
+    <path id="close" transform="translate(120)" d="m5 5 14 14M5 19 19 5"/>
+    <path id="pen" transform="translate(144)" d="m3 21 1-6L16 3l5 5L9 20zm10-15 5 5M4 15l5 5"/>
+    <path id="folder" transform="translate(168)" d="M3 20V5h7l3 3h8v12zm0-8h18"/>
+  </g>
+  <g transform="translate(0 96)">
+    <g id="search"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 5.5 5.5"/></g>
+    <path id="boss" transform="translate(24)" d="m3 6 5 3 4-5 4 5 5-3-2 13H5zM8 13l1 1m6 0 1-1"/>
+    <path id="animate" transform="translate(48)" d="m3 6 16-3 1 4L4 10zm1 4h16v10H4zM8 5l3 3m3-4 3 3M11 14l3 1-3 1z"/>
+    <g id="import" transform="translate(72)"><path d="M10 5H3v15h17v-6M4 18l5-5 5 5m3-7V3m-3 3 3-3 3 3"/><circle cx="9" cy="9" r=".75"/></g>
+    <path id="lock" transform="translate(96)" d="M5 10h14v11H5zM8 10V7a4 4 0 1 1 8 0v3m-4 4v3"/>
+    <path id="unlock" transform="translate(120)" d="M4 10h14v11H4zm8 0V7a4 4 0 0 1 8 0m-9 7v3"/>
+    <path id="frameBack" transform="translate(144)" d="M5 5v14m14 0L9 12l10-7z"/>
+    <path id="frameNext" transform="translate(168)" d="M19 5v14M5 19l10-7L5 5z"/>
+  </g>
+  <g transform="translate(0 120)">
+    <path id="particles" d="m9 8 2 5 5 2-5 2-2 5-2-5-5-2 5-2zm8-5v7m-3.5-3.5h7M5 4v1m14 13v2"/>
+    <path id="midi" transform="translate(24)" d="M3 5h18v14H3zM9 5v14m6-14v14M8 6v6h2V6m4 0v6h2V6"/>
+    <path id="keyboard" transform="translate(48)" d="M2 5h20v14H2zm4 4h.3m3.7 0h.3m3.7 0h.3m3.7 0h.3M6 12h.3m3.7 0h.3m3.7 0h.3m3.7 0h.3M8 15.5h8"/>
+    <path id="monitor" transform="translate(72)" d="M3 5h18v11H3zm9 11v4m-4 0h8"/>
+    <g id="music" transform="translate(96)"><path d="M9 17V6l11-3v12M9 10l11-3"/><ellipse cx="6.2" cy="17.8" rx="2.8" ry="2.4"/><ellipse cx="17.2" cy="15.5" rx="2.8" ry="2.4"/></g>
+    <path id="focus" transform="translate(120)" d="M3 9V4h5m8 0h5v5m0 6v5h-5m-8 0H3v-5m6-3h6m-3-3v6"/>
+    <path id="flag" transform="translate(144)" d="M5 21V4c6-4 8 4 15 0v10c-7 4-9-4-15 0"/>
+    <path id="link" transform="translate(168)" d="m10 7 2-2a5 5 0 0 1 7 7l-2 2m-3 3-2 2a5 5 0 0 1-7-7l2-2m2 5 6-6"/>
+  </g>
+  <g transform="translate(0 144)">
+    <path id="camera" d="M3 6h12v12H3zM15 11l6-4v10l-6-4"/>
+    <path id="tremor" transform="translate(24)" d="m6 8 10-3 2 11-10 3zM2 7l1 4-1 3 1 3m18 0-1-4 1-3-1-3"/>
+    <path id="speed" transform="translate(48)" d="M3 6h7m-8 6h5m-4 6h7m0-11 5 5-5 5m6-10 5 5-5 5"/>
+    <path id="reset" transform="translate(72)" d="M4 4v6h6M4.7 9a8 8 0 1 1 1 8"/>
+    <path id="newFile" transform="translate(96)" d="M5 3h9l5 5v13H5zm9 1v5h4m-6 2v6m-3-3h6"/>
+    <path id="export" transform="translate(120)" d="M4 15v5h16v-5M12 15V3m-5 5 5-5 5 5"/>
+    <g id="visible" transform="translate(144)"><path d="M2 12Q12-2 22 12Q12 26 2 12Z"/><circle cx="12" cy="12" r="2.3"/></g>
+    <path id="hidden" transform="translate(168)" d="M4 4l16 16M7 8l-5 4q5 7 12 6m-3-12q6-1 11 6l-3 3"/>
+  </g>
+</svg>

@@ -1,0 +1,4 @@
+interface:
+  display_name: "BeatMonster PixelFX"
+  short_description: "도트 효과를 찾고 시트를 만들어 무대 편집기와 전투에서 검증합니다"
+  default_prompt: "$pixelfx 스킬로 검을 맞대는 순간에 쓸 효과를 찾아 시트로 내보내고 확인해 주세요."

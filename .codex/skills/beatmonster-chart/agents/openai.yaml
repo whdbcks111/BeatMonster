@@ -1,0 +1,4 @@
+interface:
+  display_name: "BeatMonster 채보 분석"
+  short_description: "스테이지의 입력 밀도와 탄 노출 시간, 반복 구간을 점검합니다"
+  default_prompt: "$beatmonster-chart 스킬로 실제 스테이지의 반복 패턴과 예고 시간을 점검해 주세요."

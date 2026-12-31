@@ -1,0 +1,357 @@
+{
+  "arcane": {
+    "label": "마법",
+    "titles": {
+      "arcane-beam": "비전 광선",
+      "arcane-missiles": "마법 화살 연사",
+      "arcane-orb": "마력 구슬",
+      "blink-in": "순간이동 도착",
+      "blink-out": "순간이동 출발",
+      "magic-circle-cast": "마법진 펼치기",
+      "mana-burst": "마력 폭발",
+      "portal": "차원문",
+      "rune-circle": "룬 마법진",
+      "spell-charge": "주문 모으기",
+      "star-fall": "별똥별",
+      "time-stop": "시간 정지"
+    }
+  },
+  "critters": {
+    "label": "생물",
+    "titles": {
+      "bat": "박쥐",
+      "bird": "새",
+      "butterfly": "나비",
+      "eyeball": "떠다니는 눈",
+      "fish-school": "물고기 떼",
+      "flying-skull": "날아다니는 해골",
+      "frog": "개구리",
+      "ghost": "유령",
+      "jellyfish": "해파리",
+      "slime": "슬라임",
+      "snake": "뱀",
+      "wisp": "도깨비불"
+    }
+  },
+  "explosions": {
+    "label": "폭발",
+    "titles": {
+      "barrel-explosion": "화약통 폭발",
+      "big-explosion": "대폭발",
+      "cartoon-pow": "만화풍 타격",
+      "dirt-explosion": "흙먼지 폭발",
+      "firework-burst": "폭죽 터지기",
+      "firework-rocket": "솟아오르는 폭죽",
+      "grenade": "수류탄",
+      "implosion": "안으로 무너지는 폭발",
+      "nuke": "버섯구름",
+      "plasma-explosion": "플라스마 폭발",
+      "small-explosion": "작은 폭발",
+      "smoke-bomb": "연막탄"
+    }
+  },
+  "fire": {
+    "label": "불",
+    "titles": {
+      "brazier": "화로",
+      "campfire": "모닥불",
+      "candle": "촛불",
+      "fire-breath": "화염 숨결",
+      "fire-ring": "불의 고리",
+      "fire-tornado": "불회오리",
+      "fireball": "화염구",
+      "flame-pillar": "불기둥",
+      "flamethrower": "화염 방사",
+      "meteor": "운석",
+      "spirit-flame": "푸른 혼불",
+      "torch": "횃불"
+    }
+  },
+  "holy": {
+    "label": "신성",
+    "titles": {
+      "blessing": "축복",
+      "divine-shield": "빛의 방패",
+      "feather-burst": "깃털 흩날리기",
+      "halo": "후광",
+      "heal-aoe": "치유의 장",
+      "heal": "회복",
+      "holy-pillar": "빛기둥",
+      "resurrection": "부활",
+      "smite": "천벌",
+      "sunburst": "햇빛 폭발"
+    }
+  },
+  "ice": {
+    "label": "얼음",
+    "titles": {
+      "blizzard-vortex": "눈보라 소용돌이",
+      "freeze": "얼리기",
+      "frost-breath": "냉기 숨결",
+      "frost-nova": "퍼지는 서리",
+      "ice-crystal": "얼음 결정",
+      "ice-lance": "얼음창",
+      "ice-shatter": "얼음 깨짐",
+      "ice-spikes": "솟아나는 얼음 가시",
+      "icicle-fall": "고드름 낙하",
+      "snowflake-burst": "눈꽃 터지기"
+    }
+  },
+  "impacts": {
+    "label": "타격과 방어",
+    "titles": {
+      "blunt-hit": "둔기 충격",
+      "bullet-impact": "탄착",
+      "crit-hit": "치명타",
+      "ground-slam": "바닥 내리치기",
+      "heavy-landing": "묵직한 착지",
+      "hit-flash": "피격 섬광",
+      "hit-spark": "불티",
+      "impact-frame": "타격 순간의 섬광",
+      "parry": "검 맞받기",
+      "ricochet": "도탄",
+      "shield-block": "보호막"
+    }
+  },
+  "lightning": {
+    "label": "번개",
+    "titles": {
+      "ball-lightning": "공 모양 번개",
+      "chain-lightning": "연쇄 번개",
+      "charge-up": "전기 모으기",
+      "electrified": "감전",
+      "lightning-strike": "벼락",
+      "plasma-ball": "플라스마 구슬",
+      "spark-arc": "불꽃 방전",
+      "storm-cloud": "먹구름",
+      "tesla-coil": "테슬라 코일",
+      "thunderclap": "천둥",
+      "zap-hit": "전기 충격"
+    }
+  },
+  "melee": {
+    "label": "근접 공격",
+    "titles": {
+      "claw-swipe": "발톱 할퀴기",
+      "dagger-flurry": "단검 연타",
+      "double-slash": "두 번 베기",
+      "hammer-smash": "망치 내리치기",
+      "heavy-cleave": "힘껏 가르기",
+      "scythe-reap": "낫 휘두르기",
+      "spear-sweep": "창으로 쓸기",
+      "spin-slash": "회전 베기",
+      "sword-slash": "검기",
+      "thrust": "찌르기",
+      "uppercut": "올려치기",
+      "whip-crack": "채찍 휘두르기"
+    }
+  },
+  "moves": {
+    "label": "기술 동작",
+    "titles": {
+      "arrow-shot": "활 쏘기",
+      "dash-strike": "돌진 베기",
+      "earth-stomp": "발 구르기",
+      "fireball-throw": "화염구 던지기",
+      "ground-pound": "내리찍기",
+      "holy-smite": "성스러운 일격",
+      "ice-lance-throw": "얼음창 던지기",
+      "lightning-call": "벼락 부르기",
+      "meteor-call": "운석 부르기",
+      "pistol-shots": "권총 연사",
+      "rocket-launcher": "로켓 발사",
+      "sword-combo": "검술 연계"
+    }
+  },
+  "nature": {
+    "label": "자연",
+    "titles": {
+      "acid-splash": "산성액 튀기기",
+      "boulder": "바윗덩이",
+      "earth-spike": "솟아나는 돌가시",
+      "healing-bloom": "치유의 꽃",
+      "leaf-storm": "나뭇잎 회오리",
+      "poison-cloud": "독구름",
+      "quake": "지진",
+      "root-snare": "뿌리로 감기",
+      "spore-burst": "포자 터뜨리기",
+      "thorns": "가시덤불",
+      "tornado": "회오리바람",
+      "toxic-puddle": "독 웅덩이",
+      "vine-whip": "덩굴 채찍"
+    }
+  },
+  "pickups": {
+    "label": "보물과 아이템",
+    "titles": {
+      "chest-open": "상자 열기",
+      "coin-spin": "회전하는 동전",
+      "collect-burst": "획득 불꽃",
+      "crystal-shard": "수정 조각",
+      "gem-spin": "회전하는 보석",
+      "heart-pickup": "하트",
+      "key-glint": "열쇠 반짝임",
+      "loot-beam": "보물 기둥",
+      "potion": "물약",
+      "power-star": "빛나는 별",
+      "xp-orb": "경험치 구슬"
+    }
+  },
+  "projectiles": {
+    "label": "투사체",
+    "titles": {
+      "arrow": "화살",
+      "bullet-tracer": "예광탄",
+      "cannonball": "포탄",
+      "energy-disc": "원반",
+      "flare": "조명탄",
+      "homing-missile": "유도탄",
+      "laser-bolt": "광선탄",
+      "magic-missile": "마법 화살",
+      "muzzle-pistol": "권총 불꽃",
+      "muzzle-shotgun": "산탄총 불꽃",
+      "muzzle-smg": "기관단총 불꽃",
+      "plasma-shot": "플라스마 탄",
+      "rocket": "로켓"
+    }
+  },
+  "scifi": {
+    "label": "과학 장치",
+    "titles": {
+      "emp-blast": "전자기 충격",
+      "energy-core": "동력핵",
+      "force-field": "에너지 장벽",
+      "glitch": "신호 깨짐",
+      "hologram": "홀로그램",
+      "jetpack": "분사 장치",
+      "laser-grid": "레이저 격자",
+      "scanner": "탐지기",
+      "teleporter-pad": "공간 이동 발판",
+      "tractor-beam": "끌어당기는 광선",
+      "warp-in": "공간 이동 도착",
+      "warp-out": "공간 이동 출발"
+    }
+  },
+  "shadow": {
+    "label": "어둠",
+    "titles": {
+      "black-hole": "블랙홀",
+      "curse": "저주",
+      "dark-explosion": "암흑 폭발",
+      "eclipse": "일식",
+      "grasping-hands": "붙잡는 손",
+      "hex-sigil": "저주의 문양",
+      "life-steal": "생명력 흡수",
+      "necro-skulls": "해골 소환",
+      "shadow-flames": "검은 불길",
+      "shadow-tendrils": "그림자 촉수",
+      "soul-drain": "영혼 흡수",
+      "void-orb": "공허의 구슬"
+    }
+  },
+  "spawn": {
+    "label": "등장과 소멸",
+    "titles": {
+      "coin-drop": "동전 떨어지기",
+      "disintegrate": "가루가 되어 사라지기",
+      "dissolve-burn": "타서 사라지기",
+      "egg-hatch": "알 깨기",
+      "poof": "연기와 함께 사라지기",
+      "respawn-beam": "부활 광선",
+      "shatter-death": "산산이 부서지기",
+      "soul-rise": "떠오르는 영혼",
+      "spawn-portal": "소환문",
+      "summon-rise": "솟아오르기"
+    }
+  },
+  "status": {
+    "label": "상태 변화",
+    "titles": {
+      "bleeding": "출혈",
+      "burning": "화상",
+      "charmed": "매혹",
+      "confused": "혼란",
+      "cursed": "저주에 걸림",
+      "frozen": "빙결",
+      "haste": "가속",
+      "petrified": "석화",
+      "poisoned": "중독",
+      "rage": "분노",
+      "sleep": "잠",
+      "slowed": "감속",
+      "stunned": "기절"
+    }
+  },
+  "transitions": {
+    "label": "화면 전환",
+    "titles": {
+      "blinds": "블라인드",
+      "burn-away": "불에 타는 화면",
+      "crt-off": "브라운관 끄기",
+      "diamond-wipe": "마름모 전환",
+      "glitch-wipe": "잡음 전환",
+      "iris": "원형 조리개",
+      "pixel-dissolve": "픽셀 흩어짐",
+      "shatter-wipe": "유리 깨짐",
+      "slash-wipe": "가르기 전환",
+      "star-iris": "별 모양 조리개"
+    }
+  },
+  "ui": {
+    "label": "알림",
+    "titles": {
+      "achievement": "업적 달성",
+      "coin-collect": "동전 획득",
+      "combo-counter": "연속 타격 수",
+      "confetti": "색종이",
+      "countdown": "초읽기",
+      "crit-number": "치명타 숫자",
+      "damage-number": "피해량",
+      "exclamation": "느낌표",
+      "health-bar-hit": "체력 감소",
+      "heart-lost": "하트 잃기",
+      "level-up": "레벨 상승",
+      "quest-complete": "임무 완료"
+    }
+  },
+  "water": {
+    "label": "물",
+    "titles": {
+      "bubbles": "물방울",
+      "drip": "물방울 낙하",
+      "fountain": "분수",
+      "geyser": "간헐천",
+      "rain-splash": "물웅덩이",
+      "ripples": "잔물결",
+      "splash": "물보라",
+      "water-jet": "물줄기",
+      "water-orb": "물 구슬",
+      "waterfall": "폭포",
+      "wave-crash": "부서지는 파도",
+      "whirlpool": "소용돌이"
+    }
+  },
+  "weather": {
+    "label": "날씨와 배경",
+    "titles": {
+      "aurora": "오로라",
+      "blizzard": "눈보라",
+      "cherry-blossoms": "벚꽃비",
+      "clouds": "구름",
+      "falling-leaves": "낙엽",
+      "fireflies": "반딧불",
+      "fog": "안개",
+      "god-rays": "구름 사이 햇살",
+      "rain": "비",
+      "shooting-stars": "유성우",
+      "snow": "눈",
+      "storm": "폭풍우"
+    }
+  },
+  "beatmonster": {
+    "label": "비트몬스터",
+    "titles": {
+      "blade-lock": "검을 맞댄 불씨"
+    }
+  }
+}
