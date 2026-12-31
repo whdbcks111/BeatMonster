@@ -1,0 +1,115 @@
+/* 로고의 먹선, 종이와 칼자루 색을 함께 쓴다. 편집기 문서에는 연결하지 않는다. */
+:root {
+    --ink: #151727;
+    --paper: #fff5da;
+    --pen: #1c4b9c;
+    -unity-font-definition: resource("TextCore Assets/Paperlogy SDF");
+    font-size: 20px;
+}
+
+.preferences, .cal-panel, .window {
+    background-image: resource("BeatArt/UI/Sheet");
+    -unity-background-scale-mode: stretch-to-fill;
+    background-color: transparent;
+    color: var(--ink);
+    border-width: 0;
+    border-radius: 0;
+}
+
+.window Label, .preferences Label, .cal-panel Label {
+    color: var(--ink);
+}
+
+Button {
+    -unity-text-align: middle-center;
+    -unity-font-style: bold;
+    -unity-background-scale-mode: stretch-to-fill;
+    background-image: resource("BeatArt/UI/Slip");
+    background-color: transparent;
+    padding: 0 12px 3px 12px;
+    border-width: 0;
+    border-radius: 0;
+    color: var(--ink);
+    transition-property: scale, translate, -unity-background-image-tint-color;
+    transition-duration: .105s;
+    transition-timing-function: ease-out-cubic;
+}
+
+Button:hover, Button:focus {
+    scale: 1.03 1.03;
+    color: var(--pen);
+    -unity-background-image-tint-color: #e2f5ff;
+}
+
+Button:active, Button.ui-tap {
+    translate: 0 3px;
+    scale: 0.975 0.935;
+    -unity-background-image-tint-color: #f5e3ca;
+    transition-duration: .04s;
+}
+
+Button.selected, Button.active, #OptionsDone, #PlayBtn, #ClearWindowContinueBtn, #StageEnterBtn {
+    background-image: resource("BeatArt/UI/Chosen");
+    color: var(--ink);
+}
+
+Button:disabled {
+    opacity: .54;
+}
+
+.unity-base-slider__tracker {
+    height: 5px;
+    background-color: #453d38;
+    border-width: 0;
+}
+
+.unity-base-slider__dragger {
+    width: 19px;
+    height: 21px;
+    border-radius: 8px;
+    background-color: #f24a42;
+    border-width: 2px;
+    border-color: var(--ink);
+    transition-property: scale, background-color;
+    transition-duration: .10s;
+    transition-timing-function: ease-out-cubic;
+}
+
+SliderInt:hover .unity-base-slider__dragger, SliderInt:focus .unity-base-slider__dragger {
+    scale: 1.12 1.12;
+    background-color: #ff773f;
+}
+SliderInt.ui-tap .unity-base-slider__dragger {
+    scale: 1.21 0.88;
+    transition-duration: .032s;
+}
+
+#NextStageBtn, #PrevStageBtn, Image#ExitBtn, Image#GoToTitleBtn {
+    transition-property: scale;
+    transition-duration: .12s;
+    transition-timing-function: ease-out-cubic;
+}
+#NextStageBtn:hover, #PrevStageBtn:hover, Image#ExitBtn:hover, Image#GoToTitleBtn:hover {
+    scale: 1.095 1.095;
+}
+#NextStageBtn.ui-tap, #PrevStageBtn.ui-tap, Image#ExitBtn.ui-tap, Image#GoToTitleBtn.ui-tap {
+    scale: 0.88 0.94;
+    transition-duration: .043s;
+}
+
+.still Button, .still .window, .still .logo, .still .buttons, .still .judgement, .still .star {
+    transition-duration: 0s;
+}
+.still Button:hover, .still Button:focus, .still Button:active, .still Button.ui-tap {
+    scale: 1 1;
+    translate: 0 0;
+}
+.still #NextStageBtn, .still #PrevStageBtn, .still Image#ExitBtn, .still Image#GoToTitleBtn,
+.still SliderInt .unity-base-slider__dragger {
+    scale: 1 1;
+    transition-duration: 0s;
+}
+
+.tall .preferences, .tall .window, .tall .cal-panel { scale: 1.12 1.12; }
+.portrait .preferences, .portrait .window { scale: 1.45 1.45; }
+.portrait .cal-panel { scale: 1.14 1.14; }

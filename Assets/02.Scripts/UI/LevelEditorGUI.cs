@@ -1,1484 +1,711 @@
 using System;
 using System.Collections.Generic;
-using System.Globalization;
 using System.IO;
 using System.Linq;
-using _02.Scripts.Level;
-using _02.Scripts.Level.Note;
 using _02.Scripts.Manager;
-using _02.Scripts.ScriptableObjects;
 using _02.Scripts.Utils;
 using Cysharp.Threading.Tasks;
 using SFB;
-using Unity.VisualScripting;
-using UnityEditor;
 using UnityEngine;
-using UnityEngine.AddressableAssets;
 using UnityEngine.SceneManagement;
 using UnityEngine.UIElements;
-// ReSharper disable MemberCanBePrivate.Global
+using Stage = _02.Scripts.Manager.Level;
+using NoteData = _02.Scripts.Manager.Note;
 
 namespace _02.Scripts.UI
 {
     [RequireComponent(typeof(UIDocument))]
-    public class LevelEditorGUI : MonoBehaviour
+    public sealed partial class LevelEditorGUI : MonoBehaviour
     {
-        private UIDocument _uiDocument;
-        private VisualElement _root;
-
-        public VisualTreeAsset timeGuideTemplate;
-        public VisualTreeAsset snapGuideTemplate;
-        public VisualTreeAsset noteTemplate;
-        public VisualTreeAsset eventTemplate;
-        public VisualTreeAsset selectWindowElementTemplate;
-
-        [NonSerialized] public Button playInGameBtn, stopBtn, playAndPauseBtn, autoPlayBtn, 
-            zoomOutBtn, zoomInBtn,
-            openBtn, saveBtn, saveAsBtn, exitBtn,
-            addNoteBtn, addEventBtn, duplicateBtn, copyBtn, pasteBtn,
-            delBtn, moveLeftBtn, moveRightBtn,
-            menuSnapEnableBtn, snapEnableBtn,
-            musicFileLoadBtn, bossChangeBtn, bgChangeBtn, groundChangeBtn, quantizeBtn,
-            noteTypeChangeBtn;
-
-        [NonSerialized] public Label curTimeLabel, curBeatLabel, toastLabel, 
-            currentBossNameLabel, currentBgNameLabel, currentGroundNameLabel,
-            musicFilePathLabel, currentNoteTypeLabel;
-
-        [NonSerialized] public VisualElement timePicker, 
-            noteTrack, eventTrack, 
-            timeline, timeChangeZone, timeGuideContainer, snapGuideContainer,
-            noteSelectionBox, eventSelectionBox,
-            selectWindow, noteImageVisualElement;
-
-        private ScrollView _selectWindowScrollView;
-        private readonly List<VisualElement> _selectWindowRows = new();
-        private readonly List<VisualElement> _selectWindowElements = new();
-
-        [NonSerialized] private VisualElement _gameViewVisualElement;
-
-        [NonSerialized] public VisualElement levelMenuSelector, propsMenuSelector, editorMenuSelector;
-        [NonSerialized] public VisualElement levelMenu, propsMenu, editorMenu;
-
-        [NonSerialized] public VisualElement notePropsMenu, eventPropsMenu;
-
-        [NonSerialized] public DropdownField snapSizeDropdown;
-
-        [NonSerialized] public Toggle checkpointToggle;
-
-        [NonSerialized] public TextField startOffsetTextField, bpmTextField, snapSizeTextField,
-            measureTextField, noteScrollSpeedTextField, noteAppearBeatTextField;
-
-        [SerializeField] private float normalBeatGuidelineHideSpan = 15f, subBeatGuidelineHideSpan = 70f;
-        [SerializeField] private float snapSpaceSize = 0.3f;
-        
         [SerializeField] private LoadingScreenGUI loadingScreenGUI;
-
-        [Header("SFX")] 
         [SerializeField] private AudioClip buttonSoundClip;
-        [SerializeField] private float buttonSoundVolume = 1f;
-        
-        private bool _isCurrentTimeChanging = false;
-        private bool _isTimelineDragging = false;
-        private bool _isNoteTrackDragging = false;
-        private bool _isEventTrackDragging = false;
-        private bool _isSnapEnabled = false;
-        private bool _isNoteAppearBeatChanging = false;
-        
-        private float _horizontalGuideSpan = 100f;
-        [NonSerialized] public float currentLeftEndBeat = -5f;
-        public float snapSize { get; private set; } = 0.25f;
+        [SerializeField] private float buttonSoundVolume = .5f;
+        private UiFeedback _ui;
 
-        private float _timelineDragStartX, _timelineDragStartLeftEndBeat;
+        private enum Tab { Level, Properties, Stage, Analysis, Settings }
+        private static readonly string[] Tabs = { "LevelMenuSelector", "PropsMenuSelector", "StageArtSelector", "AnalysisSelector", "EditorMenuSelector" };
+        private static readonly float[] Snaps = { 1, .5f, 1f / 3, .25f, 1f / 6, .125f, 1f / 12, .0625f };
+        private static readonly float[] Speeds = { .5f, .75f, 1, 1.25f, 1.5f };
+        private LevelManager _game;
+        private VisualElement _panel, _root, _view, _fields, _timeline, _modal;
+        private ScrollView _inspector, _modalBody;
+        private Label _toast, _clockLabel, _beatLabel, _status, _caption, _viewHint;
+        private Button _play;
+        private float _toastUntil;
+        private ChartDocument _doc;
+        private Tab _tab;
+        private List<ChartIssue> _issues = new();
+        private List<ChartIssue> _reviewRows = new();
+        private bool _busy, _modalShown, _changed, _rebuild, _viewDirty, _restartInspector;
+        private int _speedIndex = 2;
+        private int _previewRatio;
+        private float _lastPaint = float.NegativeInfinity;
+        private int _countIn = 4;
+        private bool _safeArea;
+        private bool _follow = true;
+        private bool _isPlaying;
+        private float _shownTempo;
+        private bool _previewOriginal;
+        private bool _returning;
+        private Stage Data => _doc.Data;
+        private float Cursor => _game.currentBeat;
+        private float InsertAt => _doc.SnapOn ? _doc.Quantize(Cursor) : Cursor;
+        private bool ReadOnly => Sampling || _busy || _draft != null || _doc == null;
+        public bool BlocksShortcuts => Sampling || _movingArt || _busy || _doc == null || _modalShown || TextFocused;
+        private bool TextFocused
+        {
+            get
+            {
+                if (_root?.focusController?.focusedElement is not VisualElement focus) return false;
+                return focus is TextField || focus.GetFirstAncestorOfType<TextField>() != null;
+            }
+        }
 
-        private Vector2 _noteTrackDragStartPos, _eventTrackDragStartPos;
-
-        private readonly List<VisualElement> _timeGuideLines = new();
-        private readonly List<VisualElement> _snapGuideLines = new();
-        private readonly List<Note> _copiedNotes = new();
-        private readonly List<LevelEvent> _copiedEvents = new();
-        
-        public readonly List<NoteElementWrapper> noteWrappers = new();
-        public readonly List<EventElementWrapper> eventWrappers = new();
-
-        private const int SelectWindowColumnCount = 3;
-        
         private void OnEnable()
         {
-            _uiDocument = GetComponent<UIDocument>();
-            _root = _uiDocument.rootVisualElement;
+            _game = LevelManager.instance;
+            _panel = GetComponent<UIDocument>().rootVisualElement;
+            _root = _panel.Q("Root");
+            _ui = new UiFeedback(_root, buttonSoundClip, buttonSoundVolume, true);
+            _view = _root.Q("GameView");
+            _timeline = _root.Q("Timeline");
+            _inspector = _root.Q<ScrollView>("Inspector");
+            _fields = _root.Q("Fields");
+            _modal = _root.Q("SelectWindow");
+            _modalBody = _root.Q<ScrollView>("ModalBody");
+            _toast = Label("ToastLabel");
+            _status = Label("Status");
+            _caption = Label("ViewCaption");
+            _viewHint = Label("ViewHint");
+            _clockLabel = Label("TimeDisplay");
+            _beatLabel = Label("BeatDisplay");
+            _play = Btn("PlayAndPauseButton");
+            _isPlaying = false;
+            _panel.RegisterCallback<GeometryChangedEvent>(OnLayout);
+            _view.RegisterCallback<GeometryChangedEvent>(OnPreviewSize);
+            BindMenu();
+            _modal.RegisterCallback<PointerDownEvent>(CloseFileMenu);
+            BindTimeline();
+            BindSymbols();
+            BindSample();
+            BindStageView();
+            _game.onLoaded += OnLoad;
+            _game.onMessage += Toast;
+            _root.Q("DraftActions").style.display = DisplayStyle.None;
+            if (loadingScreenGUI) loadingScreenGUI.Revealing += RevealStudio;
+            else RevealStudio();
+            Layout();
+            if (_game.isLoaded) OnLoad();
+        }
 
-            BindElements();
-            RegisterEvents().Forget();
+        private void RevealStudio()
+        {
+            _ui.Reveal(_root.Q("HeaderMenu"), y: -5, delay: .085f);
+            _ui.Reveal(_root.Q("SideMenu"), 7, 0, .125f);
+            _ui.Reveal(_root.Q("EditorMain"), y: 6, delay: .11f);
+            _ui.Reveal(_root.Q("StatusBar"), y: 4, delay: .13f);
+        }
+
+        private void OnDisable()
+        {
+            CloseSongPicker();
+            HideToolHint();
+            EndSample();
+            CancelAnalysis();
+            DisposePaint();
+            if (loadingScreenGUI) loadingScreenGUI.Revealing -= RevealStudio;
+            _ui?.Dispose();
+            if (_game)
+            {
+                _game.onLoaded -= OnLoad;
+                _game.onMessage -= Toast;
+                _game.BlockEditorInput = true;
+            }
+            _modal?.UnregisterCallback<PointerDownEvent>(CloseFileMenu);
+            _panel?.UnregisterCallback<GeometryChangedEvent>(OnLayout);
+            _view?.UnregisterCallback<GeometryChangedEvent>(OnPreviewSize);
+            UnbindStageView();
+            UnbindTimeline();
+        }
+
+        private bool _layoutPending;
+        private void OnLayout(GeometryChangedEvent e) => _layoutPending = true;
+
+        private void Layout()
+        {
+            var size = _panel.contentRect.size;
+            if (size.x < 10 || size.y < 10) return;
+            var stacked = size.x < size.y;
+            var compact = size.x < 1200 || size.y < 715;
+            _root.EnableInClassList("compact", compact);
+            _root.EnableInClassList("stacked", stacked);
+            var minWidth = compact ? 1040f : 1210f;
+            var minHeight = compact ? 600f : 740f;
+            var scale = Mathf.Min(size.x / minWidth, size.y / minHeight, Mathf.Max(1, size.x / 1810f));
+            _root.style.width = size.x / scale;
+            _root.style.height = size.y / scale;
+            _root.style.scale = new Scale(new Vector3(scale, scale, 1));
+            var side = _root.Q("SideMenu");
+            side.style.width = stacked ? Length.Percent(100) : new Length(Mathf.Clamp(size.x / scale * .281f, 350, 435));
+            _viewDirty = true;
+        }
+
+        private void OnPreviewSize(GeometryChangedEvent e) => _viewDirty = true;
+
+        private void AdjustCamera()
+        {
+            if (RhythmOnly)
+            {
+                _game.playingViewportStart = _game.playingViewportEnd = Vector2.zero;
+                _viewDirty = false;
+                return;
+            }
+            var bounds = _view.worldBound;
+            var panel = _panel.worldBound;
+            if (panel.width < 1 || panel.height < 1 || bounds.width < 1) return;
+            if (_previewRatio != 0)
+            {
+                var ratio = _previewRatio == 1 ? 16f/9 : _previewRatio == 2 ? 21f/9 : 4f/3;
+                var center = bounds.center;
+                bounds.width = Mathf.Min(bounds.width, bounds.height * ratio);
+                bounds.height = bounds.width / ratio;
+                bounds.center = center;
+            }
+            _game.playingViewportStart = new Vector2(bounds.xMin / panel.width, 1 - bounds.yMax / panel.height);
+            _game.playingViewportEnd = new Vector2(bounds.xMax / panel.width, 1 - bounds.yMin / panel.height);
+            _viewDirty = false;
+        }
+
+        private Label Label(string name) => _root.Q<Label>(name);
+        private Button Btn(string name) => _root.Q<Button>(name);
+
+        private void Wire(string name, Action action, string tip = null)
+        {
+            var button = Btn(name);
+            button.clicked += () =>
+            {
+                HideToolHint();
+                if (_busy) return;
+                Run(action);
+            };
+            if (tip == null) return;
+            button.tooltip = tip;
+            button.RegisterCallback<PointerEnterEvent>(_ => { _status.text = button.tooltip; ToolHint(button); });
+            button.RegisterCallback<PointerLeaveEvent>(_ => { HideToolHint(); Status(); });
+        }
+
+        private void BindMenu()
+        {
+            for (var i = 0; i < Tabs.Length; i++)
+            {
+                var tab = (Tab)i;
+                Wire(Tabs[i], () =>
+                {
+                    if (tab == Tab.Stage && _tab != Tab.Stage) _doc?.Selection.Clear();
+                    SelectTab(tab);
+                }, tab switch
+                {
+                    Tab.Level => "보스와 음악, 맵의 기본 규칙",
+                    Tab.Properties => "빈 박에서 노트를 추가하거나 선택한 항목을 고칩니다.",
+                    Tab.Stage => "배경과 바닥, 그림의 움직임과 화면 효과",
+                    Tab.Analysis => "박자 찾기, 자동 채보 만들기와 MIDI 불러오기",
+                    _ => "화면과 소리, 키 설정과 단축키"
+                });
+            }
+            Wire("PlayAndPauseButton", TogglePlay, "재생   Space");
+            Wire("PlayInGameButton", Test, "현재 박부터 전투를 시작합니다. 테스트를 마치면 이 박으로 돌아옵니다.   F5");
+            Wire("StopButton", Stop, "정지하고 시작점으로 돌아가기");
+            Wire("AutoPlayButton", ToggleAuto, "자동 연주 켜기 또는 끄기   O");
+            Wire("ClickButton", ToggleClick, "박자음 켜기 또는 끄기");
+            Wire("LoopButton", ToggleLoop, "선택 구간 반복   L");
+            Wire("SpeedButton", () =>
+            {
+                _speedIndex = (_speedIndex + 1) % Speeds.Length;
+                _game.SetRate(Speeds[_speedIndex]);
+                RefreshMenu();
+            });
+            Wire("RhythmView", ToggleRhythm, "파형과 입력만 크게 보거나 전투 화면으로 돌아갑니다.");
+            Wire("Expand", ToggleTrackLayout, "연출을 종류별로 펼쳐 보기");
+            Wire("Files", FileCommands, "새 맵, 다른 이름으로 저장, 그림과 음악 내보내기");
+            Wire("ExamplesButton", Examples, "내장 스테이지와 음악 불러오기");
+            Wire("OpenButton", Open, "맵 열기   Ctrl + O");
+            Wire("SaveCopyButton", () => Save(true), "다른 이름으로 저장   Ctrl + Shift + S");
+            Wire("SaveButton", () => Save(false), "저장   Ctrl + S");
+            Wire("ExitButton", () => ConfirmReplace(() => loadingScreenGUI.ShowLoadingPanel(() =>
+                SceneManager.LoadSceneAsync("TitleScene"))), "편집기를 닫고 처음 화면으로 돌아가기");
+            Wire("Undo", () => History(-1), "Ctrl + Z   되돌리기");
+            Wire("Redo", () => History(1), "Ctrl + Y   다시 실행");
+            Wire("MoveLeftButton", () => Nudge(-1), "선택을 왼쪽으로 한 칸 이동");
+            Wire("MoveRightButton", () => Nudge(1), "선택을 오른쪽으로 한 칸 이동");
+            Wire("SnapEnableButton", ToggleSnap, "가까운 눈금에 맞춰 놓기   N");
+            Wire("SnapSize", () =>
+            {
+                _doc.Snap = Snaps[(Array.IndexOf(Snaps, _doc.Snap) + 1) % Snaps.Length];
+                RefreshMenu();
+            }, "한 박을 나눌 간격을 고릅니다. 셋잇단음표도 쓸 수 있습니다.");
+            Wire("ZoomOutButton", () => Zoom(.8f), "시간축 축소");
+            Wire("ZoomInButton", () => Zoom(1.25f), "시간축 확대");
+            Wire("AddNoteButton", () => AddNote(false), "위 방향키   베기 추가");
+            Wire("AddGuard", () => AddNote(true), "G   방어 추가");
+            Wire("AddHold", () => AddNote(true, 2), "H   긴 방어 추가");
+            Wire("AddEventButton", ShowCues, "아래 방향키   연출과 진행 이벤트 추가");
+            Wire("AddSoundButton", AddSound, "S   현재 박에 효과음 추가");
+            Wire("StageKey", () =>
+            {
+                if (_artTab == ArtTab.Screen) AddFilterKey(_filter);
+                else AddMotionKey(_motion);
+            }, "현재 박에 선택한 속성의 변화를 넣습니다.");
+            Wire("CompareLayers", () =>
+            {
+                _game.Mix.BypassLayers = !_game.Mix.BypassLayers;
+                RefreshMenu();
+            }, "미리보기에서만 레이어를 숨깁니다.");
+            Wire("CompareFilters", () =>
+            {
+                _game.Mix.BypassFilters = !_game.Mix.BypassFilters;
+                RefreshMenu();
+            }, "미리보기에서만 화면 효과를 끕니다.");
+            Wire("CopyButton", Copy, "Ctrl + C   선택한 입력과 연출 복사");
+            Wire("DuplicateNoteButton", Duplicate, "Ctrl + Shift + D   원본 뒤에 복제");
+            Wire("PasteButton", Paste, "Ctrl + V   현재 박에 붙여넣기");
+            Wire("DeleteButton", Delete, "Delete   선택한 항목 삭제");
+            Wire("QuantizeBtn", Quantize, "시작과 끝을 가까운 눈금에 맞추기   Q");
+            Wire("Join", () => Command(() => _doc.Join(Cursor)), "두 방어를 버티기로 잇기");
+            Wire("ModalClose", CancelWindow);
+            Wire("Warnings", Review, "입력 충돌, 겹친 탄과 도착 시각을 점검합니다.");
+            Wire("Practice", ShowPractice, "직접 연주한 입력의 오차와 놓친 박을 확인합니다.");
+            Wire("Listen", ListenDraft);
+            Wire("ApplyDraft", AcceptDraft);
+            Wire("CancelDraft", RejectDraft);
+        }
+
+        private void OnLoad()
+        {
+            if (_songs != null) HideWindow();
+            CancelAnalysis();
+            CancelStageDrag();
+            _layerId = null;
+            _layerSearch = "";
+            _game.Mix.BypassLayers = _game.Mix.BypassFilters = false;
+            _artTab = ArtTab.Layers;
+            _draft = null;
+            _game.Pause();
+            _game.player.autoPlay = true;
+            _game.PreviewFailure = false;
+            var saved = SceneTransitionData.editorDocument;
+            SceneTransitionData.editorDocument = null;
+            _returning = saved != null && SceneTransitionData.editorReturnLevel != null;
+            _doc = _returning ? saved : new ChartDocument(_game.currentLevel);
+            SetRhythmLayout();
+            _game.Practice = _doc.Practice;
+            if (_returning) _game.Preview(Data, SceneTransitionData.editorReturnBeat);
+            else _game.SeekBeat(0);
+            _game.ClickBpm = 0;
+            _game.GridClick = false;
+            _game.GuideVolume = 0;
+            _game.SetRate(1);
+            _speedIndex = 2;
+            _analysis = null;
+            _analysisPage = AnalysisPage.Tempo;
+            ScoreForSong();
+            _candidateTempo = Data.defaultBpm;
+            _candidateOrigin = Data.startOffset;
+            _game.Loop = _doc.Loop;
+            ApplyRange();
+            if (_returning && _doc.StagePage >= 0)
+            {
+                _artTab = (ArtTab)_doc.StagePage;
+                _layerId = _doc.EditingLayer;
+                SelectTab(Tab.Stage);
+            }
+            else SelectTab(Tab.Properties);
+            Changed();
+            if (_game.MusicClip) BeginAnalysis();
         }
 
         private void Update()
         {
-            AdjustCameraToGameView();
-
-            TimeGuidelineRenderUpdate();
-            SnapGuidelineRenderUpdate();
-            NoteRenderUpdate();
-            EventRenderUpdate();
-
-            UIUpdate();
-        }
-
-        private void UIUpdate()
-        {
-            if (!LevelManager.instance) return;
-            
-            if (LevelManager.instance.player.autoPlay) autoPlayBtn.AddToClassList("active");
-            else autoPlayBtn.RemoveFromClassList("active");
-
-            if (_isSnapEnabled)
+            if (_layoutPending)
             {
-                snapEnableBtn.AddToClassList("active");
-                menuSnapEnableBtn.AddToClassList("active");
+                _layoutPending = false;
+                Layout();
             }
-            else
+            if (_viewDirty) AdjustCamera();
+            if (_doc == null || !_game || !_game.isLoaded) return;
+            if (Sampling)
             {
-                snapEnableBtn.RemoveFromClassList("active");
-                menuSnapEnableBtn.RemoveFromClassList("active");
-            }
-            
-            var isCustomSnapSize = !snapSizeDropdown.value.StartsWith("1/");
-            snapSizeTextField.style.display = isCustomSnapSize ? DisplayStyle.Flex : DisplayStyle.None;
-
-            if (LevelManager.instance.currentBoss)
-            {
-                currentBossNameLabel.text = LevelManager.instance.currentBoss.bossName;
-            }
-            
-            if (LevelManager.instance.currentLevel != null)
-            {
-                var currentPlayTime = LevelManager.instance.currentPlayTime;
-                var currentBeat = LevelManager.instance.currentBeat;
-                var measure = LevelManager.instance.currentLevel.beatsPerMeasure;
-                
-                musicFilePathLabel.text = LevelManager.instance.currentLevel.musicPath;
-                currentGroundNameLabel.text = LevelManager.instance.currentLevel.groundId;
-                currentBgNameLabel.text = LevelManager.instance.currentLevel.backgroundId;
-                
-                timePicker.style.left =
-                    new StyleLength(new Length(
-                        (currentBeat - currentLeftEndBeat) * _horizontalGuideSpan, 
-                        LengthUnit.Pixel));
-                timePicker.style.display =
-                    LevelManager.instance.currentLevel == null ? DisplayStyle.None : DisplayStyle.Flex;
-                if(curTimeLabel != null) curTimeLabel.text = 
-                    $"{(currentPlayTime < 0f ? "-":"")}{(int)Mathf.Abs(currentPlayTime / 60) :D2}:{(int)Mathf.Abs(currentPlayTime % 60) :D2}";
-                if(curBeatLabel != null) curBeatLabel.text =
-                    $"{Mathf.FloorToInt(currentBeat / measure)} bar {Mathf.FloorToInt(ExtraMath.PositiveMod(currentBeat, measure))} beat";
-            }
-            
-            var selectedNotes = noteWrappers.FindAll(w => w.isSelected);
-            var selectedEvents = eventWrappers.FindAll(w => w.isSelected);
-            notePropsMenu.style.display = selectedNotes.Count > 0 ? DisplayStyle.Flex : DisplayStyle.None;
-            eventPropsMenu.style.display = selectedEvents.Count > 0 ? DisplayStyle.Flex : DisplayStyle.None;
-            
-            if (selectedNotes.Count > 0)
-            {
-                if (!_isNoteAppearBeatChanging)
-                {
-                    noteAppearBeatTextField.value = selectedNotes.All(
-                        n => Mathf.Approximately(
-                            n.noteObject.note.appearBeat, 
-                            selectedNotes[0].noteObject.note.appearBeat
-                        )
-                    ) ? $"{selectedNotes[0].noteObject.note.appearBeat:F3}" : "-";
-                }
-                currentNoteTypeLabel.text = selectedNotes.All(
-                    n => n.noteObject.note.noteType 
-                         == selectedNotes[0].noteObject.note.noteType
-                ) ? selectedNotes[0].noteObject.note.noteType : "-";
-                noteImageVisualElement.style.backgroundImage = currentNoteTypeLabel.text == "-"
-                    ? null
-                    : selectedNotes[0].noteObject.spriteRenderer.sprite.texture;
-            }
-
-            if (selectedEvents.Count > 0)
-            {
-                checkpointToggle.value = selectedEvents.All(
-                    e => e.levelEvent.isCheckpoint 
-                         == selectedEvents[0].levelEvent.isCheckpoint) && (selectedEvents[0].levelEvent.isCheckpoint ?? false);
-            }
-        }
-
-        private void AdjustCameraToGameView()
-        {
-            if (!LevelManager.instance) return;
-            var width = _gameViewVisualElement.resolvedStyle.width / Screen.width;
-            var height = _gameViewVisualElement.resolvedStyle.height / Screen.height;
-            
-            if(float.IsNaN(width) || float.IsNaN(height)) return;
-            
-            LevelManager.instance.playingViewportStart = new Vector2(
-                0f,
-                1f - height
-            );
-            LevelManager.instance.playingViewportEnd = new Vector2(
-                width,
-                1f
-            );
-        }
-
-        private void NoteRenderUpdate()
-        {
-            if (!LevelManager.instance) return;
-            var noteObjectCount = LevelManager.instance.noteObjects.Count;
-
-            if (noteWrappers.Count > noteObjectCount)
-            {
-                var removeCount = noteWrappers.Count - noteObjectCount;
-                for (var i = 0; i < removeCount; i++)
-                {
-                    noteTrack.Remove(noteWrappers[i].element);
-                }
-                noteWrappers.RemoveRange(0, removeCount);
-            }
-            else if (noteWrappers.Count < noteObjectCount)
-            {
-                var addCount = noteObjectCount - noteWrappers.Count;
-                for (var i = 0; i < addCount; i++)
-                {
-                    var noteElement = noteTemplate.Instantiate() as VisualElement;
-                    foreach (var j in noteElement.Children())
-                    {
-                        noteElement = j;
-                        break;
-                    }
-                    
-                    noteTrack.Add(noteElement);
-                    var wrapper = new NoteElementWrapper { element = noteElement };
-                    noteWrappers.Add(wrapper);
-                    
-                    noteElement.RegisterCallback<PointerDownEvent>(e => OnClickNote(e, wrapper));
-                }
-            }
-
-            for (var i = 0; i < noteWrappers.Count; i++)
-            {
-                var noteObj = noteWrappers[i].noteObject = LevelManager.instance.noteObjects[i];
-                var element = noteWrappers[i].element;
-
-                element.style.backgroundImage = noteObj.spriteRenderer.sprite.texture;
-                element.style.left = (noteObj.note.appearBeat - currentLeftEndBeat) * _horizontalGuideSpan;
-
-                if (noteWrappers[i].isSelected || noteWrappers[i].isInSelectionBox)
-                {
-                    element.AddToClassList("selected");
-                }
-                else
-                {
-                    element.RemoveFromClassList("selected");
-                }
-            }
-        }
-        
-        private void EventRenderUpdate()
-        {
-            if (!LevelManager.instance || LevelManager.instance.currentLevel == null) return;
-            var eventCount = LevelManager.instance.currentLevel.events.Count;
-
-            if (eventWrappers.Count > eventCount)
-            {
-                var removeCount = eventWrappers.Count - eventCount;
-                for (var i = 0; i < removeCount; i++)
-                {
-                    eventTrack.Remove(eventWrappers[i].element);
-                }
-                eventWrappers.RemoveRange(0, removeCount);
-            }
-            else if (eventWrappers.Count < eventCount)
-            {
-                var addCount = eventCount - eventWrappers.Count;
-                for (var i = 0; i < addCount; i++)
-                {
-                    var eventElement = eventTemplate.Instantiate() as VisualElement;
-                    foreach (var j in eventElement.Children())
-                    {
-                        eventElement = j;
-                        break;
-                    }
-                    
-                    eventTrack.Add(eventElement);
-                    var wrapper = new EventElementWrapper { element = eventElement };
-                    eventWrappers.Add(wrapper);
-                    
-                    eventElement.RegisterCallback<PointerDownEvent>(e => OnClickEventElement(e, wrapper));
-                }
-            }
-
-            for (var i = 0; i < eventWrappers.Count; i++)
-            {
-                var levelEvent = eventWrappers[i].levelEvent = LevelManager.instance.currentLevel.events[i];
-                var element = eventWrappers[i].element;
-
-                element.style.left = (levelEvent.appearBeat - currentLeftEndBeat) * _horizontalGuideSpan;
-
-                if (eventWrappers[i].isSelected || eventWrappers[i].isInSelectionBox)
-                {
-                    element.AddToClassList("selected");
-                }
-                else
-                {
-                    element.RemoveFromClassList("selected");
-                }
-            }
-        }
-
-        private void TimeGuidelineRenderUpdate()
-        {
-            if (!LevelManager.instance) return;
-            var neededGuideLineCount = Mathf.FloorToInt(timeChangeZone.resolvedStyle.width / _horizontalGuideSpan + 2) * 4;
-            if (LevelManager.instance.currentLevel == null) neededGuideLineCount = 0;
-            
-            if (_timeGuideLines.Count > neededGuideLineCount && neededGuideLineCount >= 0)
-            {
-                var removeCount = _timeGuideLines.Count - neededGuideLineCount;
-                for (var i = 0; i < removeCount; i++)
-                {
-                    timeGuideContainer.Remove(_timeGuideLines[i]);
-                }
-                _timeGuideLines.RemoveRange(0, removeCount);
-            }
-            else if (_timeGuideLines.Count < neededGuideLineCount)
-            {
-                var addCount = neededGuideLineCount - _timeGuideLines.Count;
-                for (var i = 0; i < addCount; i++)
-                {
-                    var guideLine = timeGuideTemplate.Instantiate() as VisualElement;
-                    foreach (var j in guideLine.Children())
-                    {
-                        guideLine = j;
-                        break;
-                    }
-                    timeGuideContainer.Add(guideLine);
-                    _timeGuideLines.Add(guideLine);
-                }
-            }
-
-            if (LevelManager.instance.currentLevel != null)
-            {
-                var measure = LevelManager.instance.currentLevel.beatsPerMeasure;
-            
-                var firstGuidelineBeat = -ExtraMath.PositiveMod(currentLeftEndBeat, 1f);
-                for (var i = 0; i < _timeGuideLines.Count; i++)
-                {
-                    var guideLine = _timeGuideLines[i];
-                    var label = guideLine.Q<Label>("TimeLabel");
-                    var beat = currentLeftEndBeat + i / 4f;
-
-                    var displayBar = Mathf.FloorToInt(beat / measure);
-                    var displayBeat = Mathf.FloorToInt(ExtraMath.PositiveMod(beat, measure));
-                    guideLine.style.left = BeatToTimelineScale(firstGuidelineBeat) + i / 4f * _horizontalGuideSpan;
-                    label.text = $"{displayBar}.{displayBeat}";
-                    
-                    if (i % 4 != 0 || _horizontalGuideSpan < subBeatGuidelineHideSpan && i % 4 == 0 && displayBeat != 0)
-                    {
-                        label.text = "";
-                    }
-
-                    if (displayBeat == 0 && i % 4 == 0)
-                    {
-                        guideLine.AddToClassList("on-beat");
-                        guideLine.RemoveFromClassList("hidden");
-                        guideLine.RemoveFromClassList("sub-beat");
-                    }
-                    else
-                    {
-                        if((_horizontalGuideSpan < normalBeatGuidelineHideSpan && i % 4 == 0) || 
-                            (_horizontalGuideSpan < subBeatGuidelineHideSpan && i % 4 != 0)) 
-                            guideLine.AddToClassList("hidden");
-                        else guideLine.RemoveFromClassList("hidden");
-
-                        if (i % 4 != 0) guideLine.AddToClassList("sub-beat");
-                        else guideLine.RemoveFromClassList("sub-beat");
-                        
-                        guideLine.RemoveFromClassList("on-beat");
-                    }
-                }
-            }
-        }
-        
-        private void SnapGuidelineRenderUpdate()
-        {
-            snapGuideContainer.visible = _isSnapEnabled;
-            
-            if (!LevelManager.instance) return;
-            var isCustomSnapSize = !snapSizeDropdown.value.StartsWith("1/");
-            if (!isCustomSnapSize)
-            {
-                var isTriplet = snapSizeDropdown.value.EndsWith("T");
-                if (float.TryParse(snapSizeDropdown.value[2..].Replace("T", ""), out var value))
-                {
-                    var beat = 1 / value;
-                    if (isTriplet) beat *= 2 / 3f;
-                    snapSize = beat;
-                }
-
-                snapSizeTextField.value = $"{snapSize:F10}".TrimEnd('0', '.');
-            }
-            
-            var neededGuideLineCount = Mathf.FloorToInt((timeChangeZone.resolvedStyle.width / _horizontalGuideSpan + 2) / snapSize) ;
-            
-            if (_snapGuideLines.Count > neededGuideLineCount && neededGuideLineCount >= 0)
-            {
-                var removeCount = _snapGuideLines.Count - neededGuideLineCount;
-                for (var i = 0; i < removeCount; i++)
-                {
-                    snapGuideContainer.Remove(_snapGuideLines[i]);
-                }
-                _snapGuideLines.RemoveRange(0, removeCount);
-            }
-            else if (_snapGuideLines.Count < neededGuideLineCount)
-            {
-                var addCount = neededGuideLineCount - _snapGuideLines.Count;
-                for (var i = 0; i < addCount; i++)
-                {
-                    var guideLine = snapGuideTemplate.Instantiate() as VisualElement;
-                    foreach (var j in guideLine.Children())
-                    {
-                        guideLine = j;
-                        break;
-                    }
-                    snapGuideContainer.Add(guideLine);
-                    _snapGuideLines.Add(guideLine);
-                }
-            }
-
-            if (LevelManager.instance.currentLevel != null)
-            {
-                var firstGuidelineBeat = -ExtraMath.PositiveMod(currentLeftEndBeat, snapSize);
-                for (var i = 0; i < _snapGuideLines.Count; i++)
-                {
-                    var guideLine = _snapGuideLines[i];
-                    
-                    guideLine.style.left = BeatToTimelineScale(firstGuidelineBeat) + i * snapSize * _horizontalGuideSpan;
-                }
-            }
-        }
-
-        private void BindElements()
-        {
-            _gameViewVisualElement = _root.Q<VisualElement>("GameView");
-            
-            playInGameBtn = _root.Q<Button>("PlayInGameButton");
-            stopBtn = _root.Q<Button>("StopButton");
-            playAndPauseBtn = _root.Q<Button>("PlayAndPauseButton");
-            autoPlayBtn = _root.Q<Button>("AutoPlayButton");
-            
-            zoomOutBtn = _root.Q<Button>("ZoomOutButton");
-            zoomInBtn = _root.Q<Button>("ZoomInButton");
-
-            openBtn = _root.Q<Button>("OpenButton");
-            saveBtn = _root.Q<Button>("SaveButton");
-            saveAsBtn = _root.Q<Button>("SaveAsButton");
-            exitBtn = _root.Q<Button>("ExitButton");
-            
-            addNoteBtn = _root.Q<Button>("AddNoteButton");
-            addEventBtn = _root.Q<Button>("AddEventButton");
-            duplicateBtn = _root.Q<Button>("DuplicateNoteButton");
-            copyBtn = _root.Q<Button>("CopyButton");
-            pasteBtn = _root.Q<Button>("PasteButton");
-            
-            delBtn = _root.Q<Button>("DeleteButton");
-            moveLeftBtn = _root.Q<Button>("MoveLeftButton");
-            moveRightBtn = _root.Q<Button>("MoveRightButton");
-
-            curTimeLabel = _root.Q<Label>("TimeDisplay");
-            curBeatLabel = _root.Q<Label>("BeatDisplay");
-
-            timePicker = _root.Q<VisualElement>("TimePicker");
-            noteTrack = _root.Q<VisualElement>("NoteTrack");
-            eventTrack = _root.Q<VisualElement>("EventTrack");
-            timeline = _root.Q<VisualElement>("Timeline");
-            timeChangeZone = _root.Q<VisualElement>("TimeChangeZone");
-
-            timeGuideContainer = _root.Q<VisualElement>("TimeGuideContainer");
-            snapGuideContainer = _root.Q<VisualElement>("SnapGuideContainer");
-
-            levelMenuSelector = _root.Q<VisualElement>("LevelMenuSelector");
-            propsMenuSelector = _root.Q<VisualElement>("PropsMenuSelector");
-            editorMenuSelector = _root.Q<VisualElement>("EditorMenuSelector");
-
-            levelMenu = _root.Q<VisualElement>("LevelMenu");
-            propsMenu = _root.Q<VisualElement>("PropsMenu");
-            editorMenu = _root.Q<VisualElement>("EditorMenu");
-            
-            notePropsMenu = _root.Q<VisualElement>("NotePropsMenu");
-            eventPropsMenu = _root.Q<VisualElement>("EventPropsMenu");
-
-            musicFilePathLabel = _root.Q<Label>("MusicFilePathLabel");
-            currentBossNameLabel = _root.Q<Label>("CurrentBossNameLabel");
-            currentBgNameLabel = _root.Q<Label>("CurrentBGNameLabel");
-            currentGroundNameLabel = _root.Q<Label>("CurrentGroundNameLabel");
-            
-            startOffsetTextField = _root.Q<TextField>("StartOffsetTextField");
-            bpmTextField = _root.Q<TextField>("BPMTextField");
-
-            noteSelectionBox = _root.Q<VisualElement>("NoteSelectionBox");
-            eventSelectionBox = _root.Q<VisualElement>("EventSelectionBox");
-
-            toastLabel = _root.Q<Label>("ToastLabel");
-            snapEnableBtn = _root.Q<Button>("SnapEnableButton");
-            menuSnapEnableBtn = _root.Q<Button>("MenuSnapActiveBtn");
-            
-            musicFileLoadBtn = _root.Q<Button>("MusicFileLoadBtn");
-            bossChangeBtn = _root.Q<Button>("BossChangeBtn");
-            bgChangeBtn = _root.Q<Button>("BGChangeBtn");
-            groundChangeBtn = _root.Q<Button>("GroundChangeBtn");
-
-            snapSizeDropdown = _root.Q<DropdownField>("SnapSizeDropdownField");
-            snapSizeTextField = _root.Q<TextField>("SnapSizeTextField");
-            snapSizeDropdown.value = "1/4";
-            
-            quantizeBtn = _root.Q<Button>("QuantizeBtn");
-            
-            noteAppearBeatTextField = _root.Q<TextField>("NoteAppearBeatTextField");
-            noteTypeChangeBtn = _root.Q<Button>("NoteTypeChangeBtn");
-            noteImageVisualElement = _root.Q<VisualElement>("NoteImage");
-            currentNoteTypeLabel = _root.Q<Label>("CurrentNoteTypeLabel");
-
-            measureTextField = _root.Q<TextField>("MeasureTextField");
-            noteScrollSpeedTextField = _root.Q<TextField>("NoteScrollSpeedTextField");
-            
-            selectWindow = _root.Q<VisualElement>("SelectWindow");
-            _selectWindowScrollView = selectWindow.Q<ScrollView>();
-            
-            // 이벤트 속성창 요소
-            checkpointToggle = _root.Q<Toggle>("CheckpointToggle");
-        }
-
-        private async UniTask RegisterEvents()
-        {
-            playInGameBtn.clicked += PlayInGame;
-            playAndPauseBtn.clicked += TogglePause;
-            stopBtn.clicked += () => LevelManager.instance.Stop();
-
-            zoomInBtn.clicked += () => _horizontalGuideSpan /= 1.1f;
-            zoomOutBtn.clicked += () => _horizontalGuideSpan *= 1.1f;
-
-            moveLeftBtn.clicked += OnClickMoveLeftBtn;
-            moveRightBtn.clicked += OnClickMoveRightBtn;
-            
-            addNoteBtn.clicked += AddNote;
-            addEventBtn.clicked += AddEvent;
-            delBtn.clicked += DeleteSelectedElements;
-            duplicateBtn.clicked += DuplicateElements;
-            copyBtn.clicked += CopyElements;
-            pasteBtn.clicked += PasteElements;
-
-            saveBtn.clicked += SaveLevel;
-            saveAsBtn.clicked += SaveLevelAs;
-            openBtn.clicked += OpenLevel;
-            exitBtn.clicked += GoToTitle;
-            
-            timeChangeZone.RegisterCallback<PointerDownEvent>(OnPointerDownInTimeChangeZone);
-            timeline.RegisterCallback<PointerDownEvent>(OnPointerDownInTimeline);
-            _root.RegisterCallback<PointerMoveEvent>(OnPointerMoveInRoot);
-            _root.RegisterCallback<PointerUpEvent>(OnPointerUpInRoot);
-            
-            levelMenuSelector.RegisterCallback<ClickEvent>(_ => SelectMenu(levelMenuSelector, levelMenu));
-            editorMenuSelector.RegisterCallback<ClickEvent>(_ => SelectMenu(editorMenuSelector, editorMenu));
-            propsMenuSelector.RegisterCallback<ClickEvent>(_ => SelectMenu(propsMenuSelector, propsMenu));
-            
-            snapEnableBtn.clicked += ToggleSnap;
-            menuSnapEnableBtn.clicked += ToggleSnap;
-
-            quantizeBtn.clicked += QuantizeSelected;
-            
-            musicFileLoadBtn.clicked += LoadMusicFile;
-
-            bpmTextField.RegisterCallback<FocusOutEvent>(OnFocusOutBpmTextField);
-            startOffsetTextField.RegisterCallback<FocusOutEvent>(OnFocusOutStartOffsetTextField);
-            snapSizeTextField.RegisterCallback<FocusOutEvent>(OnFocusOutSnapSizeTextField);
-            
-            measureTextField.RegisterCallback<FocusOutEvent>(OnFocusOutMeasureTextField);
-            noteScrollSpeedTextField.RegisterCallback<FocusOutEvent>(OnFocusOutNoteScrollSpeedTextField);
-            noteAppearBeatTextField.RegisterCallback<FocusOutEvent>(OnFocusOutNoteAppearBeatTextField);
-            noteAppearBeatTextField.RegisterCallback<FocusInEvent>(OnFocusInNoteAppearBeatTextField);
-            noteTypeChangeBtn.clicked += OnClickNoteChangeBtn;
-
-            autoPlayBtn.clicked += ToggleAutoPlay;
-            
-            noteTrack.RegisterCallback<PointerDownEvent>(OnPointerDownInNoteTrack);
-            eventTrack.RegisterCallback<PointerDownEvent>(OnPointerDownInEventTrack);
-
-            bossChangeBtn.clicked += OnClickBossChangeBtn;
-            bgChangeBtn.clicked += OnClickBGChangeBtn;
-            groundChangeBtn.clicked += OnClickGroundChangeBtn;
-
-            checkpointToggle.RegisterValueChangedCallback(OnCheckpointToggleValueChanged);
-            
-            foreach (var button in _root.Query<Button>().ToList())
-            {
-                button.clicked += OnClickButton;
-            }
-
-            await UniTask.WaitUntil(() => LevelManager.instance != null);
-
-            LevelManager.instance.onLoaded += () =>
-            {
-                startOffsetTextField.value = $"{LevelManager.instance.currentLevel.startOffset}";
-                bpmTextField.value = $"{LevelManager.instance.currentLevel.defaultBpm}";
-                measureTextField.value = $"{LevelManager.instance.currentLevel.beatsPerMeasure}";
-                noteScrollSpeedTextField.value = $"{LevelManager.instance.currentLevel.baseScrollSpeed:0.0}";
-            };
-        }
-
-        private void GoToTitle()
-        {
-            loadingScreenGUI.ShowLoadingPanel(() =>
-            {
-                SceneManager.LoadSceneAsync("TitleScene");
-            });
-        }
-
-        private void OnCheckpointToggleValueChanged(ChangeEvent<bool> evt)
-        {
-            var selectedEvents = eventWrappers.FindAll(w => w.isSelected);
-            
-            selectedEvents.ForEach(w => w.levelEvent.isCheckpoint = evt.newValue);
-        }
-
-        private void OnClickNoteChangeBtn()
-        {
-            ClearSelectWindow();
-            
-            foreach (var noteObj in LevelManager.instance.currentBoss.noteMap.Values)
-            {
-                AddSelectWindowElement(noteObj.noteType, noteObj.spriteRenderer.sprite, evt =>
-                {
-                    var selectedNotes = noteWrappers.FindAll(w => w.isSelected);
-                    foreach (var w in selectedNotes)
-                    {
-                        w.noteObject.note.noteType = noteObj.noteType;
-                        LevelManager.instance.RespawnNotes();
-                    }
-                    HideSelectWindow();
-                });
-            }
-            
-            FillSelectWindowRowEmptySpace();
-            ShowSelectWindow();
-        }
-
-        private void OnFocusInNoteAppearBeatTextField(FocusInEvent _)
-        {
-            _isNoteAppearBeatChanging = true;
-        }
-
-        private void OnFocusOutNoteAppearBeatTextField(FocusOutEvent _)
-        {
-            var selectedNotes = noteWrappers.FindAll(w => w.isSelected);
-            if (float.TryParse(noteAppearBeatTextField.value, out var beat))
-            {
-                foreach (var noteElementWrapper in selectedNotes)
-                {
-                    noteElementWrapper.noteObject.note.appearBeat = beat;
-                }
-            }
-            
-            _isNoteAppearBeatChanging = false;
-        }
-
-        public void QuantizeSelected()
-        {
-            foreach (var w in noteWrappers.Where(n => n.isSelected))
-            {
-                w.noteObject.note.appearBeat = ToQuantizedBeat(w.noteObject.note.appearBeat, false);
-            }
-            foreach (var w in eventWrappers.Where(e => e.isSelected))
-            {
-                w.levelEvent.appearBeat = ToQuantizedBeat(w.levelEvent.appearBeat, false);
-            }
-        }
-
-        private void OnClickGroundChangeBtn()
-        {
-            ClearSelectWindow();
-
-            Addressables.LoadAssetsAsync<GroundData>("ground", data =>
-            {
-                AddSelectWindowElement(data.groundName, data.sprite, evt =>
-                {
-                    LevelManager.instance.ChangeGround(data.sprite);
-                    HideSelectWindow();
-                });
-            }).Completed += _ =>
-            {
-                FillSelectWindowRowEmptySpace();
-                ShowSelectWindow();
-            };
-        }
-
-        private void OnClickBGChangeBtn()
-        {
-            ClearSelectWindow();
-
-            Addressables.LoadAssetsAsync<BackgroundData>("background", data =>
-            {
-                AddSelectWindowElement(data.backgroundName, data.sprite, evt =>
-                {
-                    LevelManager.instance.ChangeBackground(data.sprite);
-                    HideSelectWindow();
-                });
-            }).Completed += _ =>
-            {
-                FillSelectWindowRowEmptySpace();
-                ShowSelectWindow();
-            };
-        }
-
-        private void OnClickBossChangeBtn()
-        {
-            ClearSelectWindow();
-
-            Addressables.LoadAssetsAsync<GameObject>("boss", bossObj =>
-            {
-                var boss = bossObj.GetComponent<Boss>();
-                AddSelectWindowElement(boss.bossName, boss.displaySprite, evt =>
-                {
-                    LevelManager.instance.ChangeBoss(boss).Forget();
-                    HideSelectWindow();
-                });
-            }).Completed += _ =>
-            {
-                FillSelectWindowRowEmptySpace();
-                ShowSelectWindow();
-            };
-        }
-
-        private void ShowSelectWindow()
-        {
-            selectWindow.style.display = DisplayStyle.Flex;
-        }
-
-        private void HideSelectWindow()
-        {
-            selectWindow.style.display = DisplayStyle.None;
-        }
-
-        private void FillSelectWindowRowEmptySpace()
-        {
-            while (_selectWindowElements.Count % 3 != 0)
-            {
-                AddSelectWindowElement("", null, null, true);
-            }
-        }
-
-        private void ClearSelectWindow()
-        {
-            _selectWindowScrollView.contentContainer.Clear();
-            _selectWindowElements.Clear();
-            _selectWindowRows.Clear();
-        }
-
-        private void AddSelectWindowElement(string labelText, Sprite sprite, EventCallback<ClickEvent> onClick, bool hide = false)
-        {
-            VisualElement element = selectWindowElementTemplate.Instantiate();
-            foreach (var j in element.Children())
-            {
-                element = j;
-                break;
-            }
-
-            if (_selectWindowRows.Count < _selectWindowElements.Count / SelectWindowColumnCount + 1)
-            {
-                // create new visual element
-                var row = new VisualElement();
-                row.style.flexDirection = FlexDirection.Row;
-                _selectWindowScrollView.contentContainer.Add(row);
-                _selectWindowRows.Add(row);
-            }
-            
-            element.Q<Label>().text = labelText;
-            element.Q<Image>().sprite = sprite;
-            _selectWindowElements.Add(element);
-            _selectWindowRows[^1].Add(element);
-            
-            if(onClick != null) element.RegisterCallback(onClick);
-            if(hide) element.style.visibility = Visibility.Hidden;
-        }
-
-        private void PlayInGame()
-        {
-            loadingScreenGUI.ShowLoadingPanel(() =>
-            {
-                SceneTransitionData.levelData = LevelManager.instance.currentLevel;
-                SceneManager.LoadSceneAsync("GameScene");
-            });
-        }
-
-        private void TogglePause()
-        {
-            if(LevelManager.instance.isPlaying) LevelManager.instance.Pause();
-            else LevelManager.instance.Play();
-        }
-
-        private void OnClickButton()
-        {
-            SoundManager.instance.PlaySfx(buttonSoundClip, volume: buttonSoundVolume);
-        }
-
-        private void OnFocusOutSnapSizeTextField(FocusOutEvent evt)
-        {
-            if (float.TryParse(snapSizeTextField.value, out var beat))
-            {
-                snapSize = beat;
-            }
-            else if (snapSizeTextField.value.Contains("/") &&
-                     int.TryParse(snapSizeTextField.value.Split("/")[0], out var a) &&
-                     int.TryParse(snapSizeTextField.value.Split("/")[1], out var b))
-            {
-                snapSize = (float)a / b;
-            }
-
-            switch (snapSize)
-            {
-                case < 1/32f:
-                    snapSize = 1/32f;
-                    snapSizeTextField.value = "0.03125";
-                    break;
-                case > 1f:
-                    snapSize = 1f;
-                    snapSizeTextField.value = "1";
-                    break;
-            }
-        }
-
-        private void OnFocusOutNoteScrollSpeedTextField(FocusOutEvent evt)
-        {
-            if (float.TryParse(noteScrollSpeedTextField.value, out var speed))
-            {
-                LevelManager.instance.currentLevel.baseScrollSpeed = Mathf.Clamp(speed, 1f, 20f);
-            }
-            else
-            {
-                noteScrollSpeedTextField.value = $"{LevelManager.instance.currentLevel.baseScrollSpeed :0.0}";
-            }
-        }
-
-        private void OnFocusOutMeasureTextField(FocusOutEvent evt)
-        {
-            if (int.TryParse(measureTextField.value, out var measure))
-            {
-                LevelManager.instance.currentLevel.beatsPerMeasure = Mathf.Clamp(measure, 1, 16);
-            }
-            else
-            {
-                measureTextField.value = $"{LevelManager.instance.currentLevel.beatsPerMeasure}";
-            }
-        }
-
-        public void Zoom(float delta)
-        {
-            _horizontalGuideSpan += delta;
-        }
-
-        public void ToggleSnap()
-        {
-            _isSnapEnabled = !_isSnapEnabled;
-        }
-
-        public void SaveLevelAs()
-        {
-            StandaloneFileBrowser.SaveFilePanelAsync(
-                "저장 경로 선택", 
-                Application.dataPath, 
-                "New Level.json", 
-                "json",
-                path =>
-                {
-                    if (!string.IsNullOrEmpty(path))
-                    {
-                        LevelManager.instance.SaveLevel(path).Forget();
-                    }
-                });
-        }
-
-        public void OpenLevel()
-        {
-            StandaloneFileBrowser.OpenFilePanelAsync(
-                "레벨 파일 선택", 
-                Application.dataPath, 
-                "json", 
-                false,
-                paths =>
-                {
-                    if(paths.Length > 0) LevelManager.instance.LoadLevel(paths[0]).Forget();
-                });
-        }
-
-        private void LoadMusicFile()
-        {
-            
-            StandaloneFileBrowser.OpenFilePanelAsync(
-                "음악 파일 선택", 
-                Application.dataPath, 
-                AudioTypeFinder.avaliableExtensions.Select(ext => new ExtensionFilter(ext.ToUpper(), ext)).ToArray(), 
-                false,
-                paths =>
-                {
-                    if (paths.Length > 0)
-                    {
-                        var path = paths[0];
-                        if (LevelManager.instance.currentLevel.loadedPath != null)
-                        {
-                            path = Path.GetRelativePath(LevelManager.instance.currentLevel.loadedPath, path);
-                        }
-                        LevelManager.instance.currentLevel.musicPath = path;
-                        LevelManager.instance.LoadMusic().Forget();
-                    }
-                });
-        }
-
-        public void ToggleAutoPlay()
-        {
-            LevelManager.instance.player.autoPlay = !LevelManager.instance.player.autoPlay;
-        }
-
-        private void OnFocusOutBpmTextField(FocusOutEvent e) 
-        {
-            if (int.TryParse(bpmTextField.value, out var result))
-            {
-                if (bpmTextField.value == string.Empty) result = 0;
-                LevelManager.instance.currentLevel.defaultBpm = result;
-                    
-            }
-            else
-            {
-                bpmTextField.value = $"{LevelManager.instance.currentLevel.defaultBpm}";
-            }
-        }
-        
-        private void OnFocusOutStartOffsetTextField(FocusOutEvent e)
-        {
-            if (float.TryParse(startOffsetTextField.value, out var result))
-            {
-                if (bpmTextField.value == string.Empty) result = 0f;
-                LevelManager.instance.currentLevel.startOffset = result;
-            }
-            else
-            {
-                startOffsetTextField.value = $"{LevelManager.instance.currentLevel.startOffset}";
-            }
-        }
-
-        public void SaveLevel()
-        {
-            var path = LevelManager.instance.currentLevel.loadedPath;
-            if (string.IsNullOrEmpty(path))
-            {
-                SaveLevelAs();
+                UpdateSample();
                 return;
             }
-            LevelManager.instance.SaveLevel(path).Forget();
-            ShowToastTask("저장되었습니다.").Forget();
-        }
-
-        private void DuplicateElements()
-        {
-            DuplicateNotes();
-            DuplicateEvents();
-        }
-
-        private void DuplicateNotes()
-        {
-            var targets = noteWrappers.Where(w => w.isSelected).ToList();
-
-            var selectTargetNoteObjects = new List<NoteObject>();
-            
-            foreach (var wrapper in targets)
+            if (_shownPractice != _doc.Practice.Count) RefreshPractice();
+            _paint?.Flush();
+            RefreshStageHandle();
+            _game.BlockEditorInput = _movingArt || _modalShown || _busy || TextFocused;
+            // 분석 완료 등으로 속성 목록이 바뀌어도 입력 중인 숫자는 확정할 때까지 보존한다.
+            if (_rebuild && !RhythmOnly && (!TextFocused || _modalShown))
             {
-                var clone = wrapper.noteObject.note.Clone();
-                clone.appearBeat += 1f;
-                var addedNoteObject = LevelManager.instance.AddPattern(clone);
-                
-                selectTargetNoteObjects.Add(addedNoteObject);
+                _rebuild = false;
+                BuildInspector();
             }
-            
-            NoteRenderUpdate();
-            DeselectNote(null);
-            
-            foreach (var wrapper in noteWrappers.Where(wrapper => selectTargetNoteObjects.Contains(wrapper.noteObject)))
+            if (_changed)
             {
-                SelectNote(wrapper, true);
+                _changed = false;
+                RefreshMenu();
+                ValidateLevel();
             }
-        }
-
-        private void DuplicateEvents()
-        {
-            var targets = eventWrappers.Where(w => w.isSelected).ToList();
-
-            var addedEvents = new List<LevelEvent>();
-            foreach (var wrapper in targets)
+            if (_toastUntil > 0 && Time.unscaledTime > _toastUntil)
             {
-                var addedEvent = LevelManager.instance.AddEvent(wrapper.levelEvent.Clone());
-                
-                addedEvents.Add(addedEvent);
-                wrapper.isSelected = false;
+                _ui.Hide(_toast);
+                _toastUntil = 0;
             }
-            
-            EventRenderUpdate();
-            
-            foreach (var wrapper in eventWrappers.Where(wrapper => addedEvents.Contains(wrapper.levelEvent)))
+            if (_isPlaying != _game.isPlaying)
             {
-                wrapper.isSelected = true;
+                _isPlaying = _game.isPlaying;
+                _ui.Pulse(_clockLabel, .034f);
+                TransportSymbols();
             }
-        }
-
-        private async UniTask ShowToastTask(string text, float time = 1f)
-        {
-            toastLabel.text = text;
-            toastLabel.style.opacity = new StyleFloat(1f);
-            await UniTask.Delay((int)(time * 1000));
-            toastLabel.style.opacity = new StyleFloat(0f);
-        }
-
-        public void MoveTime(float deltaBeat)
-        {
-            LevelManager.instance.Seek(LevelManager.instance.currentPlayTime + LevelManager.instance.BeatToPlayTime(deltaBeat));
-        }
-
-        private void OnClickMoveLeftBtn()
-        {
-            var targets = noteWrappers.Where(w => w.isSelected).ToList();
-            foreach (var wrapper in targets)
+            var beat = Cursor;
+            var tempo = 60f / _game.Chart.Clock.PeriodAt(beat);
+            if (_shownTempo != tempo)
             {
-                wrapper.noteObject.note.appearBeat = Mathf.Max(wrapper.noteObject.note.appearBeat - 1f, 0);
+                _shownTempo = tempo;
+                _caption.text = $"{_game.BossName}   ({tempo:0.##} BPM)";
             }
-        }
-
-        private void OnClickMoveRightBtn()
-        {
-            var targets = noteWrappers.Where(w => w.isSelected).ToList();
-            foreach (var wrapper in targets)
+            if (_lastPaint != beat)
             {
-                wrapper.noteObject.note.appearBeat = Mathf.Max(wrapper.noteObject.note.appearBeat + 1f, 0);
-            }
-        }
-
-        public void DeleteSelectedElements()
-        {
-            var noteTargets = noteWrappers
-                .Where(w => w.isSelected).ToList();
-            foreach (var wrapper in noteTargets)
-            {
-                DeleteNote(wrapper);
-            }
-            
-            var eventTargets = eventWrappers
-                .Where(w => w.isSelected).ToList();
-            foreach (var wrapper in eventTargets)
-            {
-                DeleteEvent(wrapper);
-            }
-        }
-
-        private void OnChangeTime(float x)
-        {
-            x -= timeChangeZone.layout.xMin;
-            
-            if (_isCurrentTimeChanging)
-            {
-                var beat = currentLeftEndBeat + x / _horizontalGuideSpan;
-
-                if (_isSnapEnabled)
+                _lastPaint = beat;
+                var sec = Mathf.Abs(_game.currentPlayTime);
+                _clockLabel.text = $"{(_game.currentPlayTime < 0 ? "-" : "")}{(int)sec / 60:00}:{sec % 60:00.00}";
+                if (_atLabel?.panel != null) _atLabel.text = PlacementTitle();
+                _beatLabel.text = $"{beat:0.00}박   ({1 + Mathf.FloorToInt(beat / Data.beatsPerMeasure)}마디)";
+                if (_follow && _game.isPlaying && (X(beat) > _timeline.contentRect.width - 50 || X(beat) < Gutter))
                 {
-                    beat = ToQuantizedBeat(beat);
+                    _doc.LeftBeat = beat - WidthInBeats * .19f;
+                    InvalidateTimeline();
                 }
-
-                LevelManager.instance.Seek(LevelManager.instance.BeatToPlayTime(beat));
             }
-        }
-
-        public float ToQuantizedBeat(float beat, bool useSnapSpaceSize = true)
-        {
-            var m = ExtraMath.PositiveMod(beat, snapSize);
-            if (m <= snapSize * (useSnapSpaceSize ? snapSpaceSize : 0.5f)) beat -= m;
-            else if (m >= snapSize * (1 - (useSnapSpaceSize ? snapSpaceSize : 0.5f))) beat += snapSize - m;
-
-            return beat;
-        }
-
-        private void OnTimelineDragging(float curX)
-        {
-            currentLeftEndBeat = _timelineDragStartLeftEndBeat - TimelineScaleToBeat(curX - _timelineDragStartX);
-        }
-
-        private float TimelineScaleToBeat(float px)
-        {
-            return px / _horizontalGuideSpan;
-        }
-
-        private float BeatToTimelineScale(float beat)
-        {
-            return beat * _horizontalGuideSpan;
-        }
-
-        private void OnClickNote(PointerDownEvent e, NoteElementWrapper wrapper)
-        {
-            if (e.button == 0)
+            UpdateTimeline();
+            if (_accentUntil > 0)
             {
-                SelectNote(wrapper, e.shiftKey);
+                _timeline.MarkDirtyRepaint();
+                if (_accentUntil <= Time.unscaledTime) _accentUntil = 0;
             }
+        }
+
+        private void RefreshMenu()
+        {
+            if (_doc == null) return;
+            Label("FileName").text = Data.levelName + (_doc.Dirty ? "   (저장 안 함)" : "");
+            Label("FileName").tooltip = Data.loadedPath ?? "";
+            _shownTempo = 0;
+            _viewHint.text = _draft != null ? (_previewOriginal ? "원본 비교" : "생성 초안") :
+                _game.PreviewFailure ? "실패 연출" : _game.player.autoPlay ? "자동 연주" : "F  방어     J  베기";
+            RefreshPractice();
+            Btn("SpeedButton").text = $"{_game.PlaybackRate:0.##}x";
+            RefreshTrackSymbol();
+            Btn("LoopButton").EnableInClassList("chosen", _doc.Loop);
+            Btn("SnapEnableButton").EnableInClassList("chosen", _doc.SnapOn);
+            Btn("SnapSize").text = $"1/{Mathf.RoundToInt(1 / _doc.Snap)}";
+            Btn("AutoPlayButton").EnableInClassList("chosen", _game.player.autoPlay);
+            Btn("ClickButton").EnableInClassList("chosen", _game.ClickBpm > 0);
+            Btn("Undo").SetEnabled(!ReadOnly && _doc.CanUndo);
+            Btn("Redo").SetEnabled(!ReadOnly && _doc.CanRedo);
+            _root.Q("FooterMenu").SetEnabled(!ReadOnly);
+            Btn("AddSoundButton").SetEnabled(!ReadOnly && !_doc.IsLocked(CueTrack.Sound));
+            Btn("RhythmView").SetEnabled(!ReadOnly);
+            Btn("SaveButton").SetEnabled(!ReadOnly);
+            Btn("SaveCopyButton").SetEnabled(!ReadOnly);
+            RefreshTools();
+            Btn("PlayInGameButton").SetEnabled(!ReadOnly);
+            var actions = _root.Q("DraftActions");
+            if (_draft != null && actions.style.display == DisplayStyle.None) _ui.Reveal(actions, y: 6);
+            actions.style.display = _draft != null ? DisplayStyle.Flex : DisplayStyle.None;
+            _root.Q("SafeArea").style.display = _safeArea ? DisplayStyle.Flex : DisplayStyle.None;
+            if (_draft != null)
+            {
+                Label("DraftSummary").text = $"새 노트 {_draft.Inputs}개   버티기 {_draft.Holds}개   묶음 공격 {_draft.Casts}회   교체 {_draft.Removed.Count}개   유지 {_draft.Protected}개";
+                Btn("Listen").text = _previewOriginal ? "초안 듣기" : "원본 듣기";
+            }
+            Status();
+            InvalidateTimeline();
+        }
+
+        private void RefreshTools()
+        {
+            var stage = StageTracks;
+            _root.Q("ChartTools").style.display = stage ? DisplayStyle.None : DisplayStyle.Flex;
+            _root.Q("StageTools").style.display = stage ? DisplayStyle.Flex : DisplayStyle.None;
+            if (stage)
+            {
+                var screen = _artTab == ArtTab.Screen;
+                ToolCaption("StageKey", screen ? "화면 효과 추가" : "움직임 추가");
+                Btn("StageKey").SetEnabled(screen ? !_doc.IsLocked(CueTrack.Effects) : !Locked(ActiveLayer));
+                ToolCaption("CompareLayers", _game.Mix.BypassLayers ? "레이어 보이기" : "레이어 숨기기");
+                ToolCaption("CompareFilters", _game.Mix.BypassFilters ? "효과 켜기" : "효과 끄기");
+                Btn("CompareLayers").EnableInClassList("chosen", _game.Mix.BypassLayers);
+                Btn("CompareFilters").EnableInClassList("chosen", _game.Mix.BypassFilters);
+                Btn("CompareLayers").SetEnabled(Data.layers.Exists(l => !l.IsClip) || _game.Mix.BypassLayers);
+                Btn("CompareFilters").SetEnabled(_game.Mix.BypassFilters || Data.events.Exists(e => e.kind == CueKind.PostProcess));
+            }
+            var selected = _doc.Selection.Count > 0;
+            var twoGuards = !stage && _doc.Selection.Count == 2 &&
+                Data.pattern.Count(n => _doc.Selection.Contains(n.id) && n.IsGuard && !n.IsHold && _doc.CanChange(n)) == 2;
+            Btn("Join").style.display = twoGuards ? DisplayStyle.Flex : DisplayStyle.None;
+            Btn("QuantizeBtn").SetEnabled(selected);
+            Btn("CopyButton").SetEnabled(selected);
+            Btn("DuplicateNoteButton").SetEnabled(selected);
+            Btn("DeleteButton").SetEnabled(selected);
+            Btn("MoveLeftButton").SetEnabled(selected);
+            Btn("MoveRightButton").SetEnabled(selected);
+            Btn("PasteButton").SetEnabled(_doc.Clipboard is { Count: > 0 });
+        }
+
+        private void Status()
+        {
+            if (_doc == null) return;
+            if (RhythmOnly)
+            {
+                _status.text = _doc.Selection.Count == 0
+                    ? "노트를 넣을 줄을 두 번 누르세요. 파형을 끌면 반복할 구간을 고릅니다."
+                    : "Shift로 묶음 선택   끌어서 박 이동   버티기는 오른쪽 끝을 끌어 조절";
+                return;
+            }
+            if (StageTracks)
+            {
+                _status.text = _artTab == ArtTab.Screen ? "원하는 박의 효과 트랙을 두 번 눌러 추가하세요." :
+                    "그림을 끌어 이동하세요. 위쪽 원은 회전, 모서리 네모는 크기 조절입니다. 트랙을 두 번 누르면 움직임이 들어갑니다.";
+                return;
+            }
+            _status.text = _doc.Selection.Count > 0
+                ? $"{_doc.Selection.Count}개 선택     Ctrl로 더 선택     Shift로 묶음 선택     겹치면 오른쪽 클릭"
+                : "빈 박을 눌러 위치를 정하세요. 두 번 누르면 베기, Shift와 함께 두 번 누르면 방어가 들어갑니다.";
+        }
+
+        private void Changed()
+        {
+            _changed = _rebuild = true;
+            _lastPaint = float.NegativeInfinity;
+        }
+
+        private void ValidateLevel()
+        {
+            _issues = ChartReview.Inspect(_game.Chart, _game.MusicClip ? _game.MusicClip.length : 0);
+            _reviewRows = ChartReview.Summarize(_issues);
+            var errors = _reviewRows.Count(e => e.Blocking);
+            var warnings = _reviewRows.Count(e => !e.Blocking && !e.FastHalfBeat);
+            var quick = _issues.Count(e => e.FastHalfBeat);
+            Label("Counts").text = $"노트 {_game.Chart.Hits.Length}개(버티기 {_game.Chart.Hits.Count(t => t.Note.IsHold)}개)   연출 {_game.Chart.Cues.Length}개";
+            ToolCaption("Warnings", errors + warnings > 0 ? $"오류 {errors}   주의 {warnings}" :
+                quick > 0 ? $"반 박 연타 {quick}곳" : "채보 점검");
+            Btn("Warnings").EnableInClassList("attack", errors > 0);
+            Btn("ApplyDraft").SetEnabled(errors == 0);
+        }
+
+        private bool CheckBeforeUse()
+        {
+            if (ReadOnly) return false;
+            ValidateLevel();
+            if (!_issues.Any(e => e.Blocking)) return true;
+            _ui.Sound(UiSound.Warn);
+            Review();
+            return false;
+        }
+
+        private void Run(Action action)
+        {
+            try { action(); }
+            catch (Exception ex)
+            {
+                Warn(ex.Message);
+                _rebuild = true;
+            }
+        }
+
+        private void Warn(string message)
+        {
+            if (!this || !isActiveAndEnabled) return;
+            _ui.Sound(UiSound.Warn);
+            Toast(message);
+        }
+
+        private void Toast(string message)
+        {
+            if (this == null) return;
+            _toast.text = message;
+            _toast.style.display = DisplayStyle.Flex;
+            _ui.Reveal(_toast, y: 7);
+            _toastUntil = Time.unscaledTime + 3;
+        }
+
+        private void SelectTab(Tab tab)
+        {
+            if (_tab != tab) _ui.Reveal(_fields, (int)tab < (int)_tab ? -6 : 6, 0);
+            if (tab != _tab)
+            {
+                if (tab != Tab.Stage && _game) _game.Mix.BypassLayers = _game.Mix.BypassFilters = false;
+                CancelStageDrag();
+                InvalidateTimeline();
+                _changed = true;
+            }
+            _tab = tab;
+            for (var i = 0; i < Tabs.Length; i++) Btn(Tabs[i]).EnableInClassList("chosen", i == (int)tab);
+            _restartInspector = _rebuild = true;
+        }
+
+        private void Command(Action command)
+        {
+            if (ReadOnly) return;
+            Run(() =>
+            {
+                _game.Pause();
+                command();
+                _game.Preview(Data, _doc.Cursor);
+                AccentTimeline();
+                Changed();
+            });
+        }
+
+        private void Edit(string label, Action<Stage, HashSet<string>> edit, float? after = null) =>
+            Command(() => _doc.Apply(label, Cursor, edit, after));
+
+        public void History(int direction)
+        {
+            if (ReadOnly || (direction < 0 ? !_doc.CanUndo : !_doc.CanRedo)) return;
+            var next = _doc.Peek(direction);
+            if (next == null) return;
+            if (LevelFiles.AudioPath(next) != LevelFiles.AudioPath(Data))
+            {
+                SwitchMusic(next, direction).Forget();
+                return;
+            }
+            Command(() => _doc.Navigate(direction, Cursor));
+        }
+
+        public void AddNote(bool guard, float duration = 0) => InsertNote(guard, duration, null);
+
+        private void InsertNote(bool guard, float duration, string artId)
+        {
+            if (ReadOnly || _doc.LockNotes) return;
+            var note = new NoteData { HitBeat = InsertAt, noteType = guard ? "Defend" : "Attack",
+                durationBeats = duration, artId = artId, spell = duration > 0 ? BossSpell.None : SpellPreset.Basic(Data.bossId) };
+            _game.Chart.Clock.SetFlightTime(note, duration > 0 ? .99f : guard ? .8f : .73f, .21f);
+            Edit(duration > 0 ? "긴 방어" : guard ? "방어" : "베기", (data, ids) =>
+            {
+                data.pattern.Add(note);
+                ids.Clear();
+                ids.Add(note.id);
+            });
+            SelectTab(Tab.Properties);
+        }
+
+        public void Delete()
+        {
+            if (_doc.Selection.Count > 0) Command(() => _doc.Delete(Cursor));
+        }
+
+        public void Copy()
+        {
+            Run(() =>
+            {
+                _doc.Clipboard = _doc.Capture("복사");
+                RefreshTools();
+                Toast($"{_doc.Clipboard.Count}개 복사");
+            });
+        }
+
+        public void Paste() => Command(() => _doc.Paste(InsertAt, _doc.Clipboard));
+        private void Duplicate()
+        {
+            Command(() =>
+            {
+                var ids = _doc.CopyIds();
+                var copy = PatternBundle.Capture(Data, ids, "복제", RhythmOnly);
+                var end = Data.pattern.Where(n => ids.Contains(n.id)).Select(n => n.EndBeat)
+                    .Concat(Data.events.Where(e => ids.Contains(e.id)).Select(e => e.EndBeat)).Max();
+                _doc.Paste(end + _doc.Snap, copy);
+            });
+        }
+
+        private void Nudge(int direction) => Command(() => _doc.Move(Cursor, direction * _doc.Snap));
+        public void Quantize() => Command(() => _doc.Move(Cursor, 0, true));
+        public void ToggleSnap() { _doc.SnapOn = !_doc.SnapOn; RefreshMenu(); }
+
+        public void TogglePlay()
+        {
+            if (_game.isPlaying) _game.Pause();
             else
             {
-                DeselectNote(wrapper, e.shiftKey);
+                _timeline.Focus();
+                if (_doc.Loop && (Cursor < _doc.RangeStart - _countIn || Cursor >= _doc.RangeEnd))
+                    _game.SeekBeat(_doc.RangeStart - _countIn);
+                _game.Play();
             }
         }
 
-        private void OnClickEventElement(PointerDownEvent e, EventElementWrapper wrapper)
+        private void Stop()
         {
-            if (e.button == 0)
-            {
-                SelectEvent(wrapper, e.shiftKey);
-            }
-            else
-            {
-                DeselectEvent(wrapper, e.shiftKey);
-            }
+            _game.Pause();
+            Jump(_doc.Loop ? _doc.RangeStart : 0);
         }
 
-        public void DeleteNote(NoteElementWrapper wrapper)
+        public void ToggleAuto()
         {
-            LevelManager.instance.currentLevel.pattern.Remove(wrapper.noteObject.note);
-            LevelManager.instance.noteObjects.Remove(wrapper.noteObject);
-            noteWrappers.Remove(wrapper);
-            wrapper.element.RemoveFromHierarchy();
-            Destroy(wrapper.noteObject.gameObject);
+            _game.player.autoPlay = !_game.player.autoPlay;
+            if (!_game.player.autoPlay) RewindHold();
+            RefreshMenu();
         }
 
-        public void DeleteEvent(EventElementWrapper wrapper)
+        private void RewindHold()
         {
-            LevelManager.instance.currentLevel.events.Remove(wrapper.levelEvent);
-            eventWrappers.Remove(wrapper);
-            wrapper.element.RemoveFromHierarchy();
+            var hold = _game.Session.Holding;
+            if (hold != null) _game.SeekBeat(hold.Note.HitBeat - 1);
         }
 
-        public void AddNote()
+        public void ToggleLoop()
         {
-            var newNote = new Note
-            {
-                appearBeat = LevelManager.instance.currentBeat,
-                noteType = LevelManager.instance.currentBoss.noteMap.Keys.ToList()[0]
-            };
-            LevelManager.instance.AddPattern(newNote);
-            NoteRenderUpdate();
-            foreach (var w in noteWrappers)
-            {
-                if(w.noteObject.note == newNote) SelectNote(w);
-            }
-        }
-        
-        public void AddEvent()
-        {
-            var newEvent = new LevelEvent
-            {
-                appearBeat = LevelManager.instance.currentBeat
-            };
-            LevelManager.instance.AddEvent(newEvent);
-            EventRenderUpdate();
-            foreach (var w in eventWrappers)
-            {
-                if(w.levelEvent == newEvent) SelectEvent(w);
-            }
+            _doc.Loop = !_doc.Loop;
+            ApplyRange();
         }
 
-        public void SelectNote(NoteElementWrapper wrapper, bool isMultiSelect = false)
+        private void ToggleClick()
         {
-            if (!isMultiSelect)
-            {
-                foreach (var w in noteWrappers)
-                {
-                    w.isSelected = false;
-                }
-            }
-            wrapper.isSelected = true;
-            
-            SelectMenu(propsMenuSelector, propsMenu);
+            _game.ClickBpm = _game.ClickBpm > 0 ? 0 : Data.defaultBpm;
+            _game.GridClick = true;
+            _game.ClickOrigin = 0;
+            RefreshMenu();
         }
 
-        public void DeselectNote(NoteElementWrapper wrapper, bool isMultiDeselect = false)
+        private void ApplyRange()
         {
-            if (!isMultiDeselect)
-            {
-                foreach (var w in noteWrappers)
-                {
-                    w.isSelected = false;
-                }
-            }
-            else wrapper.isSelected = false;
+            _game.Loop = _doc.Loop;
+            _game.LoopStart = _doc.RangeStart;
+            _game.LoopEnd = _doc.RangeEnd;
+            RefreshMenu();
+            _rebuild = true;
         }
 
-        public void SelectEvent(EventElementWrapper wrapper, bool isMultiSelect = false)
+        private void Jump(float beat, bool center = true)
         {
-            if (!isMultiSelect)
-            {
-                foreach (var w in eventWrappers)
-                {
-                    w.isSelected = false;
-                }
-            }
-            wrapper.isSelected = true;
-            
-            SelectMenu(propsMenuSelector, propsMenu);
+            _game.SeekBeat(beat);
+            if (center) _doc.LeftBeat = beat - WidthInBeats * .22f;
+            InvalidateTimeline();
         }
 
-        public void DeselectEvent(EventElementWrapper wrapper, bool isMultiDeselect = false)
+        private void Test()
         {
-            if (!isMultiDeselect)
-            {
-                foreach (var w in eventWrappers)
-                {
-                    w.isSelected = false;
-                }
-            }
-            else wrapper.isSelected = false;
+            if (!CheckBeforeUse()) return;
+            _game.Pause();
+            SceneTransitionData.editorReturnLevel = Data.Copy();
+            SceneTransitionData.editorReturnBeat = Cursor;
+            SceneTransitionData.editorLeftBeat = _doc.LeftBeat;
+            _doc.StagePage = StageTracks ? (int)_artTab : -1;
+            _doc.EditingLayer = _layerId;
+            SceneTransitionData.editorDocument = _doc;
+            var hold = _game.Session.Holding;
+            SceneTransitionData.previewStartBeat = Mathf.Max(0, hold != null ? hold.Note.HitBeat - 1 : Cursor);
+            SceneTransitionData.testingLevel = true;
+            SceneTransitionData.levelData = Data.Copy();
+            loadingScreenGUI.ShowLoadingPanel(() => SceneManager.LoadSceneAsync("GameScene"));
         }
-
-        public void SelectMenu(VisualElement selector, VisualElement menu)
-        {
-            var beforeSelector = _root.Q<VisualElement>(classes: new[] { "menu-selector", "selected" });
-            beforeSelector.RemoveFromClassList("selected");
-            beforeSelector.AddToClassList("unselected");
-            var beforeMenu = _root.Q<VisualElement>(classes: new[] { "side-menu", "selected" });
-            beforeMenu.RemoveFromClassList("selected");
-            
-            selector.AddToClassList("selected");
-            selector.RemoveFromClassList("unselected");
-            menu.AddToClassList("selected");
-        }
-
-        private void OnPointerDownInTimeChangeZone(PointerDownEvent e)
-        {
-            _isCurrentTimeChanging = true;
-            OnChangeTime(e.position.x);
-        }
-
-        private void OnPointerDownInTimeline(PointerDownEvent e)
-        {
-            _isTimelineDragging = true;
-            _timelineDragStartX = e.position.x;
-            _timelineDragStartLeftEndBeat = currentLeftEndBeat;
-        }
-
-        private void OnPointerDownInNoteTrack(PointerDownEvent e)
-        {
-            if (e.button == 0)
-            {
-                DeselectEvent(null, false);
-                _isNoteTrackDragging = true;
-                _noteTrackDragStartPos = e.position;
-            }
-        }
-
-        private void OnPointerDownInEventTrack(PointerDownEvent e)
-        {
-            if (e.button == 0)
-            {
-                DeselectNote(null, false);
-                _isEventTrackDragging = true;
-                _eventTrackDragStartPos = e.position;
-            }
-        }
-
-        private void OnPointerMoveInRoot(PointerMoveEvent e)
-        {
-            if (_isCurrentTimeChanging)
-            {
-                OnChangeTime(e.position.x);
-            }
-            else if (_isNoteTrackDragging)
-            {
-                OnNoteSelectionBoxDragging(e.position);
-            }
-            else if (_isEventTrackDragging)
-            {
-                OnEventSelectionBoxDragging(e.position);
-            }
-            else if (_isTimelineDragging)
-            {
-                OnTimelineDragging(e.position.x);
-            }
-        }
-
-        private void OnEventSelectionBoxDragging(Vector3 endPos)
-        {
-            eventSelectionBox.RemoveFromClassList("hidden");
-            var leftTopPos = new Vector2(Mathf.Min(endPos.x, _eventTrackDragStartPos.x),
-                Mathf.Min(endPos.y, _eventTrackDragStartPos.y));
-            
-            eventSelectionBox.style.left = leftTopPos.x - eventTrack.worldBound.xMin;
-            eventSelectionBox.style.top = leftTopPos.y - eventTrack.worldBound.yMin;
-
-            var size = (Vector2)endPos - _eventTrackDragStartPos;
-            eventSelectionBox.style.width = Mathf.Abs(size.x);
-            eventSelectionBox.style.height = Mathf.Abs(size.y);
-            
-            foreach (var w in eventWrappers)
-            {
-                var eventPos = w.element.worldBound.center;
-                w.isInSelectionBox = eventSelectionBox.worldBound.Contains(eventPos);
-            }
-        }
-
-        private void OnNoteSelectionBoxDragging(Vector3 endPos)
-        {
-            noteSelectionBox.RemoveFromClassList("hidden");
-            var leftTopPos = new Vector2(Mathf.Min(endPos.x, _noteTrackDragStartPos.x),
-                Mathf.Min(endPos.y, _noteTrackDragStartPos.y));
-            
-            noteSelectionBox.style.left = leftTopPos.x - noteTrack.worldBound.xMin;
-            noteSelectionBox.style.top = leftTopPos.y - noteTrack.worldBound.yMin;
-
-            var size = (Vector2)endPos - _noteTrackDragStartPos;
-            noteSelectionBox.style.width = Mathf.Abs(size.x);
-            noteSelectionBox.style.height = Mathf.Abs(size.y);
-            
-            foreach (var w in noteWrappers)
-            {
-                var notePos = w.element.worldBound.center;
-                w.isInSelectionBox = noteSelectionBox.worldBound.Contains(notePos);
-            }
-        }
-
-        private void OnPointerUpInRoot(PointerUpEvent e)
-        {
-            noteSelectionBox.AddToClassList("hidden");
-            eventSelectionBox.AddToClassList("hidden");
-
-            if (!e.shiftKey)
-            {
-                if(_isNoteTrackDragging && 
-                   noteSelectionBox.resolvedStyle.width > 5 && 
-                   noteSelectionBox.resolvedStyle.height > 5) DeselectNote(null);
-                if(_isEventTrackDragging && 
-                   eventSelectionBox.resolvedStyle.width > 5 && 
-                   eventSelectionBox.resolvedStyle.height > 5) DeselectEvent(null);
-            }
-            
-            foreach (var w in noteWrappers)
-            {
-                if (w.isInSelectionBox) SelectNote(w, true);
-                w.isInSelectionBox = false;
-            }
-            foreach (var w in eventWrappers)
-            {
-                if (w.isInSelectionBox) SelectEvent(w, true);
-                w.isInSelectionBox = false;
-            }
-            
-            _isCurrentTimeChanging = false;
-            _isTimelineDragging = false;
-            _isNoteTrackDragging = false;
-            _isEventTrackDragging = false;
-        }
-
-        public void CopyElements()
-        {
-            CopyNotes();
-            CopyEvents();
-        }
-
-        public void PasteElements()
-        {
-            if(_copiedNotes.Count > 0) PasteNotes();
-            else if(_copiedEvents.Count > 0) PasteEvents();
-        }
-        
-        private void CopyNotes()
-        {
-            _copiedNotes.Clear();
-            var targets = noteWrappers.Where(w => w.isSelected).ToList();
-
-            foreach (var wrapper in targets)
-            {
-                _copiedNotes.Add(wrapper.noteObject.note.Clone());
-            }
-        }
-
-        private void PasteNotes()
-        {
-            if (_copiedNotes == null || _copiedNotes.Count == 0) return;
-            
-            DeselectNote(null);
-            DeselectEvent(null);
-            
-            var levelManager = LevelManager.instance;
-            var currentBeat = levelManager.currentBeat;
-            var beatOffset = currentBeat - _copiedNotes[0].appearBeat;
-            
-            var pastedNotes = _copiedNotes
-                .Select(note => 
-                {
-                    note.appearBeat += beatOffset;
-                    return levelManager.AddPattern(note.Clone());
-                })
-                .ToList();
-            
-            NoteRenderUpdate();
-            
-            foreach (var wrapper in noteWrappers)
-            {
-                if (pastedNotes.Contains(wrapper.noteObject))
-                {
-                    SelectNote(wrapper, true);
-                }
-            }
-        }
-
-        private void CopyEvents()
-        {
-            _copiedEvents.Clear();
-            var targets = eventWrappers.Where(w => w.isSelected).ToList();
-
-            foreach (var wrapper in targets)
-            {
-                _copiedEvents.Add(wrapper.levelEvent.Clone());
-            }
-        }
-
-        private void PasteEvents()
-        {
-            DeselectNote(null);
-            DeselectEvent(null);
-            
-            var startAppearBeat = _copiedEvents.Count > 0 ? _copiedEvents[0].appearBeat : LevelManager.instance.currentBeat;
-            var selectTargetEvents = _copiedEvents.Select(levelEvent =>
-            {
-                levelEvent.appearBeat = LevelManager.instance.currentBeat +
-                                        (levelEvent.appearBeat - startAppearBeat);
-                return LevelManager.instance.AddEvent(levelEvent);
-            }).ToList();
-
-            EventRenderUpdate();
-            
-            foreach (var wrapper in eventWrappers.Where(wrapper => selectTargetEvents.Contains(wrapper.levelEvent)))
-            {
-                SelectEvent(wrapper, true);
-            }
-            
-            CopyEvents();
-        }
-    }
-
-    public class NoteElementWrapper
-    {
-        public VisualElement element;
-        public NoteObject noteObject;
-        public bool isSelected = false;
-        public bool isInSelectionBox = false;
-    }
-
-    public class EventElementWrapper
-    {
-        public VisualElement element;
-        public LevelEvent levelEvent;
-        public bool isSelected = false;
-        public bool isInSelectionBox = false;
     }
 }

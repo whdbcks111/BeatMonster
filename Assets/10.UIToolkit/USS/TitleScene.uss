@@ -1,89 +1,139 @@
-:root {
-    -unity-font-definition: resource("TextCore Assets/Paperlogy SDF");
-    font-size: 20px;
-}
-
-.button {
-    width: 350px;
-    height: 90px;
-    font-size: 35px;
-    border-top-width: 5px;
-    border-right-width: 5px;
-    border-bottom-width: 5px;
-    border-left-width: 5px;
-    border-left-color: rgb(0, 0, 0);
-    border-right-color: rgb(0, 0, 0);
-    border-top-color: rgb(0, 0, 0);
-    border-bottom-color: rgb(0, 0, 0);
-    border-top-left-radius: 20px;
-    border-top-right-radius: 20px;
-    border-bottom-right-radius: 20px;
-    border-bottom-left-radius: 20px;
-    background-color: rgba(41, 41, 41, 0.78);
-    color: rgb(255, 255, 255);
-    -unity-font-style: bold;
-    transition-property: scale;
-    transition-duration: 0.2s;
-    transition-timing-function: ease-in-out-elastic;
-}
-
-.window {
-    flex-grow: 0;
-    width: 700px;
+.logo {
     position: absolute;
-    height: 500px;
-    flex-shrink: 0;
-    top: 50%;
-    left: auto;
-    right: auto;
-    bottom: auto;
-    align-self: center;
-    translate: 0% -50%;
-    border-top-width: 2px;
-    border-right-width: 2px;
-    border-bottom-width: 2px;
-    border-left-width: 2px;
-    border-left-color: rgb(0, 0, 0);
-    border-right-color: rgb(0, 0, 0);
-    border-top-color: rgb(0, 0, 0);
-    border-bottom-color: rgb(0, 0, 0);
-    border-top-left-radius: 10px;
-    border-top-right-radius: 10px;
-    border-bottom-right-radius: 10px;
-    border-bottom-left-radius: 10px;
-    background-color: rgba(53, 53, 53, 0.78);
-    padding-top: 10px;
-    padding-right: 10px;
-    padding-bottom: 10px;
-    padding-left: 10px;
+    left: 4%;
+    top: 6%;
+    width: 54%;
+    height: 63%;
+    translate: -130% 0;
+    transition-property: translate;
+    transition-duration: .42s;
+    transition-timing-function: ease-out-cubic;
 }
-
-
 
 .buttons {
-    translate: 1000px 0;
+    width: 30%;
+    position: absolute;
+    right: 7.5%;
+    top: 10%;
+    height: 76%;
+    justify-content: center;
+    translate: 160% 0;
     transition-property: translate;
-    transition-timing-function: ease-in-out-elastic;
-    transition-duration: 0.5s;
+    transition-duration: .38s;
+    transition-timing-function: ease-out-cubic;
 }
 
-.logo {
-    translate: -1500px 0;
-    transition-property: translate;
-    transition-timing-function: ease-in-out-elastic;
-    transition-duration: 0.5s;
-}
-
-
-
-.button:hover {
-    scale: 1.1 1.1;
-}
-
-.buttons.appear {
+.buttons.appear, .logo.appear {
     translate: 0 0;
 }
 
-.logo.appear {
-    translate: 0 0;
+.buttons .button {
+    height: 16.3%;
+    margin: 1px 0;
+    font-size: 30px;
+    padding-bottom: 8px;
+    -unity-font-definition: resource("TextCore Assets/Paperlogy-9Black SDF");
 }
+
+#GameStartBtn {
+    height: 20%;
+    font-size: 37px;
+    rotate: -2deg;
+    margin-bottom: 10px;
+    background-image: resource("BeatArt/UI/Play");
+}
+
+#LevelEditorBtn { background-image: resource("BeatArt/UI/Edit"); }
+#SettingsBtn { background-image: resource("BeatArt/UI/Settings"); rotate: 0.65deg; }
+#CalibrationBtn { background-image: resource("BeatArt/UI/Sync"); rotate: -0.7deg; }
+#ExitBtn { background-image: resource("BeatArt/UI/Exit"); }
+
+.credit {
+    position: absolute;
+    left: 15px;
+    bottom: 13px;
+    color: white;
+    font-size: 17px;
+    padding: 9px 26px;
+    background-image: resource("BeatArt/UI/Brush");
+    -unity-background-scale-mode: stretch-to-fill;
+}
+
+.overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(14, 18, 38, .61);
+    display: none;
+    align-items: center;
+    justify-content: center;
+}
+
+.preferences {
+    width: 742px;
+    max-width: 94%;
+    padding: 38px 55px 43px 55px;
+}
+
+.preferences .heading {
+    font-size: 34px;
+    -unity-font-style: bold;
+    -unity-text-align: middle-center;
+}
+
+.preferences .tip {
+    font-size: 20px;
+    white-space: normal;
+    color: #393849;
+    margin: 7px 0;
+    -unity-text-align: middle-center;
+}
+
+.option-row {
+    flex-direction: row;
+    flex-shrink: 0;
+}
+
+.setting {
+    flex-grow: 1;
+    flex-basis: 0;
+    height: 57px;
+    margin: 3px 2px;
+    font-size: 22px;
+}
+
+.option-done {
+    height: 58px;
+    font-size: 24px;
+    margin: 5px 0;
+}
+
+.levels {
+    align-items: center;
+    padding: 4px 4px 7px 4px;
+}
+
+.levels Label {
+    font-size: 18px;
+    width: 115px;
+    -unity-text-align: middle-center;
+}
+
+.levels SliderInt {
+    flex-grow: 1;
+    flex-basis: 0;
+    height: 32px;
+}
+
+.tall .buttons { width: 35%; right: 4%; top: 13%; }
+.tall .buttons .button { height: 97px; }
+.tall #GameStartBtn { height: 119px; }
+.portrait .logo { width: 80%; height: 34%; top: 3%; left: 10%; }
+.portrait .buttons { width: 54%; right: 23%; top: 38%; height: 51%; }
+.portrait .buttons .button { height: 16%; max-height: 145px; font-size: 46px; }
+.portrait #GameStartBtn { height: 20%; max-height: 170px; font-size: 54px; }
+.portrait .credit { font-size: 23px; }
+.wide .buttons { width: 24%; max-width: 423px; right: 10%; }
+.wide .logo { width: 51%; left: 7%; }

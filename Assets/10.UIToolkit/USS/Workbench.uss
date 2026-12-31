@@ -1,0 +1,1134 @@
+.studio {
+    --surface: #26282c;
+    --line: #3e4147;
+    --accent: #97bde9;
+    --text: #f0f1f3;
+    --subtext: #b0b5bd;
+    position: absolute;
+    top: 0;
+    left: 0;
+    color: var(--text);
+    -unity-font-definition: resource("TextCore Assets/Paperlogy SDF");
+    font-size: 14px;
+    transform-origin: left top;
+}
+
+.studio .flex {
+    flex-grow: 1;
+    flex-basis: 0;
+    min-width: 0;
+    min-height: 0;
+}
+
+.studio .row {
+    flex-direction: row;
+    align-items: center;
+}
+
+.studio .bar {
+    height: 46px;
+    flex-shrink: 0;
+    padding: 4px 8px;
+    background-color: var(--surface);
+}
+
+#Workspace {
+    align-items: stretch;
+}
+
+#HeaderMenu {
+    height: 47px;
+    background-color: #212327;
+    border-bottom-width: 1px;
+    border-bottom-color: var(--line);
+}
+
+.studio .file-title {
+    font-size: 15px;
+    text-overflow: ellipsis;
+    overflow: hidden;
+    -unity-text-align: middle-left;
+    white-space: nowrap;
+}
+
+.studio .divider {
+    height: 22px;
+    width: 1px;
+    margin: 0 7px;
+    background-color: var(--line);
+}
+
+.studio Button {
+    height: 32px;
+    min-width: 34px;
+    margin: 2px;
+    padding: 0 9px;
+    border-radius: 3px;
+    color: var(--text);
+    border-width: 1px;
+    border-color: #484b51;
+    background-color: #34373d;
+    -unity-text-align: middle-center;
+    -unity-font-style: normal;
+    font-size: 14px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    flex-shrink: 0;
+    transition-property: background-color, translate, scale;
+    transition-duration: .08s;
+}
+
+.studio Button:hover {
+    background-color: #454a53;
+    border-color: #747b86;
+}
+
+.studio Button:active, .studio Button.ui-tap {
+    background-color: #4b627f;
+    translate: 0 1px;
+    scale: 0.993 0.962;
+    transition-duration: .034s;
+}
+
+.studio Button:disabled {
+    opacity: .4;
+}
+
+.studio Button.main {
+    color: #132137;
+    background-color: var(--accent);
+    -unity-font-style: bold;
+    border-color: var(--accent);
+    min-width: 62px;
+}
+
+.studio Button.main:hover {
+    background-color: #b5d5fa;
+}
+
+.studio Button.chosen {
+    background-color: #2d4057;
+    border-color: #5377a1;
+    color: #b6d8ff;
+}
+
+.studio Button.attack {
+    background-color: #393331;
+    border-color: #675548;
+    color: #f5ba85;
+}
+
+.studio Button.defend {
+    background-color: #243943;
+    border-color: #426573;
+    color: #96d3e8;
+}
+
+.studio Button.hold {
+    background-color: #363043;
+    border-color: #67537c;
+    color: #d4bbf6;
+}
+
+.studio Button.glyph {
+    width: 34px;
+    padding: 6px;
+    font-size: 14px;
+}
+
+.studio Button.glyph > .unity-button__icon {
+    width: 18px;
+    height: 18px;
+    margin: 0;
+}
+
+#GameView {
+    flex-shrink: 0;
+    height: 46%;
+    overflow: hidden;
+}
+/* 같은 줄에서는 그림의 중심과 누를 수 있는 높이를 맞춘다. */
+.studio Button.with-image, .studio Button.image-only {
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+    padding: 0 7px;
+}
+.studio Button.image-only { padding: 0; }
+.studio Button > .tool-image { width: 18px; height: 18px; flex-shrink: 0; }
+.studio #ToolCaption {
+    padding: 0;
+    margin: 0 0 0 5px;
+    flex-shrink: 0;
+    -unity-text-align: middle-center;
+    white-space: nowrap;
+}
+.studio Button.tab #ToolCaption { margin-left: 4px; }
+.studio Button.tab.with-image { font-size: 14px; padding: 0 3px; }
+.studio Button.tab > .tool-image { width: 16px; height: 16px; }
+#Transport #PlayAndPauseButton {
+    background-color: #344b68;
+    border-color: #617fa4;
+}
+#Transport #PlayAndPauseButton:hover { background-color: #45658c; }
+#Transport #PlayAndPauseButton.chosen { background-color: #386796; }
+#Transport Button.image-only.chosen { border-bottom-width: 2px; border-bottom-color: #a1ccff; }
+#FooterMenu .with-image > .tool-image { width: 20px; height: 20px; }
+#StatusBar .with-image > .tool-image { width: 16px; height: 16px; }
+.compact #Transport Button.with-image, .compact #FooterMenu Button.with-image { padding: 0 4px; }
+.compact #FooterMenu .with-image > .tool-image { width: 16px; height: 16px; }
+.compact #FooterMenu #ToolCaption { margin-left: 3px; }
+#SampleDesk, #SampleBrowser { display: none; }
+.studio.sampling #SampleDesk, .studio.sampling #SampleBrowser { display: flex; }
+.studio.sampling #Inspector, .studio.sampling #MenuSelectorContainer,
+.studio.sampling #EditorMain, .studio.sampling #HeaderMenu, .studio.sampling #StatusBar { display: none; }
+.studio.sampling #GameView { height: 56%; }
+#SampleDesk { background-color: #202328; padding: 8px 17px 10px 17px; border-top-color: #424b56; border-top-width: 1px; }
+#SampleBrowser { padding: 12px 9px 5px 9px; }
+#SampleBrowser .title { margin: 1px 8px 9px 8px; }
+#SampleTabs { margin: 0 0 9px 0; }
+#SampleTitle { padding-left: 10px; font-size: 17px; }
+#SampleHint { margin: 5px 4px 9px 4px; font-size: 14px; }
+#SampleSummary { -unity-text-align: middle-center; color: #c7d6e8; white-space: normal; margin: 0 8px; font-size: 14px; }
+#SampleChart { background-color: #191c21; overflow: hidden; border-width: 1px; border-color: #363b44; border-radius: 5px; }
+#SampleCursor { position: absolute; top: 0; bottom: 0; width: 2px; background-color: #ffffff; }
+#SampleDesk .sample-actions { margin-top: 8px; }
+#SampleDesk .sample-actions Button { min-width: 95px; height: 36px; }
+#SampleApply { padding: 0 14px; }
+#SampleBeat { min-width: 99px; -unity-text-align: middle-right; }
+.studio .sample-tick, .studio .sample-name {
+    font-size: 13px;
+    color: #c0c8d4;
+    position: absolute;
+    -unity-text-align: middle-center;
+}
+.studio .sample-tick { width: 52px; margin-left: -26px; top: 3px; height: 18px; }
+.studio .sample-name { width: 64px; left: 0; height: 20px; margin-top: -10px; -unity-font-style: bold; }
+.studio .flight-dot {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 8px;
+    height: 8px;
+    background-color: #fff;
+    border-color: #192431;
+    border-width: 1px;
+    border-radius: 4px;
+}
+.studio .choice-card { height: 58px; padding: 0 9px; align-items: center; flex-direction: row; margin: 2px 3px; border-color: #3d434b; background-color: #2c3036; border-radius: 5px; }
+.studio .choice-card .thumbnail { height: 38px; width: 42px; flex-shrink: 0; margin-right: 9px; }
+.studio .choice-card .choice-title { -unity-text-align: middle-left; font-size: 15px; color: #f3f4f5; -unity-font-style: bold; }
+.studio .choice-card .choice-detail { font-size: 13px; margin-top: 2px; color: #b6c1cd; }
+.studio .choice-card Label { padding: 0; margin: 0; -unity-text-align: middle-left; white-space: nowrap; text-overflow: ellipsis; overflow: hidden; }
+.studio .choice-card:hover { background-color: #353d47; border-color: #546476; }
+.studio .choice-card.chosen { background-color: #2d4057; border-color: #729bc9; }
+.studio .choice-card.chosen .choice-detail { color: #b4d7ff; }
+.compact.sampling #GameView { height: 51%; }
+.stacked.sampling #GameView { height: 53%; }
+#Fields Button.current-input { border-bottom-width: 3px; border-bottom-color: #e4e8ed; }
+#Fields Button.part { justify-content: flex-start; height: 37px; }
+#Fields Button.part .tool-image { width: 29px; height: 29px; margin-right: 7px; }
+#Fields Button.part.chosen { border-left-width: 3px; border-left-color: #a0ccff; }
+#Fields .choice-card { margin: 4px 2px; }
+#ToolHint {
+    display: none;
+    position: absolute;
+    color: #f1f4f8;
+    background-color: #16191e;
+    -unity-text-align: middle-center;
+    border-width: 1px;
+    border-color: #59626e;
+    border-radius: 4px;
+    font-size: 13px;
+    padding: 5px 7px;
+    white-space: normal;
+}
+.studio .tempo-picked Button { background-color: #2d4057; border-color: #729bc9; }
+.studio .subtabs .tool-image { width: 16px; height: 16px; }
+.studio .subtabs Button.with-image { padding: 0 3px; }
+.studio .subtabs #ToolCaption { margin-left: 3px; font-size: 13px; }
+.studio .layer-list Button.layer-flag { padding: 0; }
+.studio .layer-list .layer-flag .tool-image { width: 16px; height: 16px; }
+.studio .layer-list .layer-flag #ToolCaption { margin-left: 3px; font-size: 12px; }
+.studio .input-strip { height: 20px; }
+.studio .input-picture { height: 15px; width: 15px; margin-right: 2px; flex-shrink: 0; }
+.studio .choice-card .input-strip .choice-detail { margin-right: 6px; font-size: 12px; }
+.studio .camera-row { margin: 9px 3px 5px 3px; }
+.studio .camera-row .title { font-size: 14px; color: #d7dce3; }
+
+.studio .view-caption, .studio .view-hint {
+    position: absolute;
+    left: 15px;
+    top: 12px;
+    color: white;
+    background-color: rgba(22, 24, 27, .76);
+    padding: 5px 11px;
+    border-radius: 3px;
+}
+
+.studio .view-hint {
+    left: auto;
+    right: 15px;
+}
+
+.studio .safe-area {
+    position: absolute;
+    display: none;
+    left: 6%;
+    right: 6%;
+    top: 9%;
+    bottom: 10%;
+    border-color: rgba(245,255,255,.5);
+    border-width: 1px;
+}
+
+#EditorMain, #Timeline {
+    background-color: #1a1c1f;
+    overflow: hidden;
+}
+
+#Transport {
+    border-bottom-width: 1px;
+    border-bottom-color: #43454b;
+}
+
+#FooterMenu {
+    border-top-width: 1px;
+    border-top-color: var(--line);
+}
+
+.studio .readout {
+    font-size: 16px;
+    -unity-font-style: bold;
+    -unity-text-align: middle-center;
+    min-width: 84px;
+    white-space: nowrap;
+}
+
+#BeatDisplay {
+    color: #c7d7ec;
+    overflow: hidden;
+}
+
+#SideMenu {
+    width: 352px;
+    flex-shrink: 0;
+    background-color: var(--surface);
+    border-left-color: var(--line);
+    border-left-width: 1px;
+}
+
+#MenuSelectorContainer {
+    padding: 4px 7px 0 7px;
+    border-bottom-color: #3e4147;
+    border-bottom-width: 1px;
+    background-color: #202226;
+}
+
+.studio Button.tab {
+    flex-grow: 1;
+    height: 41px;
+    margin: 0;
+    padding: 0 7px;
+    border-width: 0;
+    border-radius: 0;
+    color: var(--subtext);
+    background-color: rgba(0,0,0,0);
+    font-size: 15px;
+    -unity-font-style: bold;
+}
+
+.studio Button.tab.chosen {
+    color: var(--accent);
+    border-bottom-width: 2px;
+    border-bottom-color: var(--accent);
+}
+
+#Fields, #ModalBody {
+    padding: 5px 14px 22px 14px;
+}
+
+.studio .title, .studio .section {
+    margin-top: 9px;
+    margin-bottom: 9px;
+    color: #ebebec;
+    font-size: 16px;
+    -unity-font-style: bold;
+    white-space: normal;
+}
+
+.studio .section {
+    margin-top: 15px;
+    padding-top: 10px;
+    border-top-width: 1px;
+    border-top-color: var(--line);
+    color: #d7dce3;
+    font-size: 14px;
+}
+
+.studio .hint {
+    color: #b9bdc5;
+    white-space: normal;
+    margin: 4px 3px 7px 3px;
+    font-size: 13px;
+}
+
+.studio .field {
+    flex-shrink: 0;
+    min-height: 32px;
+    margin: 3px;
+    align-items: center;
+    flex-direction: row;
+}
+
+.studio .field > .unity-base-field__label {
+    min-width: 102px;
+    max-width: 102px;
+    margin: 0;
+    font-size: 14px;
+    color: #cfd2d8;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.studio .field > .unity-base-field__input {
+    min-width: 0;
+    min-height: 30px;
+    padding-left: 8px;
+    color: #eceff2;
+    border-radius: 4px;
+    background-color: #1a1c20;
+    border-color: #43464b;
+    border-width: 1px;
+    -unity-text-align: middle-left;
+}
+
+.studio .field > .unity-base-field__input:focus {
+    border-color: var(--accent);
+}
+
+.studio .field .unity-text-element {
+    font-size: 14px;
+    color: #e4e6e9;
+}
+
+.studio .field > .unity-toggle__input {
+    background-color: rgba(0,0,0,0);
+    border-width: 0;
+}
+
+.studio .field.check-option > .unity-base-field__label {
+    min-width: 0;
+    max-width: none;
+    flex-shrink: 1;
+    flex-grow: 1;
+    white-space: normal;
+}
+
+.studio .field.check-option > .unity-toggle__input {
+    flex-grow: 0;
+    flex-shrink: 0;
+    padding: 0 3px;
+    min-width: 28px;
+}
+
+#DraftActions {
+    padding: 10px;
+    border-top-color: #567ba1;
+    border-top-width: 1px;
+    background-color: #253549;
+}
+
+#StatusBar {
+    height: 32px;
+    border-top-width: 1px;
+    border-top-color: var(--line);
+    color: #b6bbc6;
+    background-color: #1b1d20;
+    font-size: 13px;
+}
+
+#Practice, #Warnings {
+    height: 24px;
+    font-size: 13px;
+    margin-left: 13px;
+}
+
+#SelectWindow {
+    display: none;
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    background-color: rgba(12, 13, 15, .66);
+    align-items: center;
+    justify-content: center;
+}
+
+#Panel {
+    width: 596px;
+    max-height: 84%;
+    padding: 15px;
+    background-color: #282a2f;
+    border-width: 1px;
+    border-color: #50545a;
+    border-radius: 5px;
+}
+
+#Panel .title {
+    margin-top: 3px;
+}
+
+#Panel.paint-window {
+    width: 986px;
+    max-height: 95%;
+}
+
+#PaintSurface {
+    overflow: hidden;
+    height: 414px;
+    flex-shrink: 0;
+    margin: 6px 2px;
+    background-color: #17191d;
+    border-radius: 3px;
+}
+
+#PaintPaper, #BrushSize, #PaintPhoto, #Underlay {
+    position: absolute;
+    left: 0;
+    top: 0;
+}
+
+#PaintPhoto, #Underlay {
+    width: 100%;
+    height: 100%;
+}
+
+#BrushSize {
+    translate: -50% -50%;
+    border-color: white;
+    border-width: 1px;
+    border-radius: 999px;
+    background-color: rgba(17,24,33,.16);
+}
+
+.studio Button.swatch {
+    margin: 3px;
+    min-width: 24px;
+    height: 26px;
+    width: 26px;
+    border-width: 1px;
+    border-color: #67717c;
+    border-radius: 13px;
+}
+
+.studio Button.swatch.chosen, .studio Button.swatch:hover {
+    border-color: white;
+    border-width: 2px;
+}
+
+#InkColor, #InkWidth {
+    min-width: 0;
+    width: 186px;
+    margin-right: 6px;
+}
+
+#InkWidth { width: 133px; }
+
+#InkColor > .unity-base-field__label, #InkWidth > .unity-base-field__label {
+    min-width: 50px;
+    max-width: 64px;
+}
+
+#PaintMessage {
+    -unity-text-align: middle-left;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    flex-grow: 1;
+    color: #c8cdd4;
+    font-size: 13px;
+}
+
+#PaintFooter Button, #PaintOptions Button {
+    flex-grow: 0;
+    flex-basis: auto;
+}
+
+#PatternStrip {
+    height: 80px;
+    flex-shrink: 0;
+    margin-bottom: 5px;
+    background-color: #1b1d20;
+}
+
+#Panel Button.gap-row {
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    background-color: #22252a;
+    border-width: 0;
+    margin: 1px 3px;
+    height: 36px;
+}
+#Panel Button.gap-row:hover, #Panel Button.gap-row:focus { background-color: #334456; }
+#Panel .gap-row .gap-beats { width: 110px; color: #eeeef1; -unity-text-align: middle-left; }
+#Panel .gap-row .input-strip { flex-grow: 1; }
+#Panel .gap-row .choice-detail { margin: 0 8px 0 0; font-size: 12px; }
+#Panel .gap-row .gap-duration { margin-left: 3px; color: #b2c1cd; font-size: 13px; }
+#Panel Button.repeat-gap {
+    background-color: transparent;
+    border-color: #46565e;
+    color: #bcddd3;
+    font-size: 13px;
+}
+#Panel Button.repeat-gap:hover, #Panel Button.repeat-gap:focus { background-color: #305045; }
+
+#EmptyFiles {
+    color: var(--subtext);
+    -unity-text-align: middle-center;
+}
+.compact #LocalFiles, .compact #EmptyFiles { height: 190px; }
+#LocalFiles, #EmptyFiles {
+    height: 245px;
+    flex-shrink: 0;
+    margin-bottom: 6px;
+    background-color: #1b1d20;
+}
+
+#LocalFiles Button.file-item {
+    -unity-text-align: middle-left;
+    height: 31px;
+    border-width: 0;
+    padding-left: 12px;
+}
+
+#LocalFiles Button.directory {
+    color: var(--accent);
+}
+
+#LocalFiles Button.selected-file {
+    background-color: #294562;
+    color: #e6f2fe;
+    border-left-width: 3px;
+    border-left-color: var(--accent);
+}
+
+#ToastLabel {
+    display: none;
+    position: absolute;
+    align-self: center;
+    top: 65px;
+    max-width: 75%;
+    padding: 9px 19px;
+    white-space: normal;
+    color: #f2f7ff;
+    background-color: #253549;
+    border-width: 1px;
+    border-color: #6085ac;
+    border-radius: 4px;
+    -unity-text-align: middle-center;
+    font-size: 15px;
+}
+
+#Timeline .marker-label {
+    position: absolute;
+    overflow: hidden;
+    -unity-text-align: middle-left;
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+#Timeline .lane-control {
+    position: absolute;
+    height: 19px;
+    min-width: 17px;
+    padding: 0;
+    margin: 0;
+    font-size: 11px;
+    border-width: 0;
+    border-radius: 3px;
+}
+
+.studio .unity-scroller--vertical {
+    width: 13px;
+    min-width: 13px;
+    background-color: #1d1f23;
+}
+
+.studio .unity-scroller .unity-repeat-button {
+    display: none;
+}
+
+.studio .unity-scroller .unity-base-slider__tracker {
+    background-color: #1d1f23;
+    border-width: 0;
+}
+
+.studio .unity-scroller .unity-base-slider__dragger {
+    background-color: #555961;
+    border-width: 0;
+    border-radius: 4px;
+    min-width: 7px;
+    margin: 2px;
+}
+
+.studio .unity-scroller .unity-base-slider__dragger:hover {
+    background-color: #828891;
+}
+
+.studio .unity-base-popup-field__arrow {
+    -unity-background-image-tint-color: #bec1c5;
+}
+
+.studio .field .unity-toggle__checkmark {
+    background-color: #1c1f25;
+    border-color: #555963;
+    border-width: 1px;
+    border-radius: 4px;
+    -unity-background-image-tint-color: #97bde9;
+}
+
+/* 파일 조작과 편집 도구는 배경에 붙이고, 연주와 선택에만 강조색을 쓴다. */
+#HeaderMenu Button, #FooterMenu Button.glyph, #StatusBar Button {
+    background-color: transparent;
+    border-color: transparent;
+    color: #d9dbe0;
+}
+
+#HeaderMenu Button:hover, #FooterMenu Button.glyph:hover, #StatusBar Button:hover {
+    background-color: #3a3e45;
+    color: white;
+}
+
+#HeaderMenu Button.main {
+    background-color: #334558;
+    border-color: #55769c;
+    color: #d5e8ff;
+}
+#HeaderMenu Button.main:hover { background-color: #435f7e; }
+#StatusBar Button.attack { color: #ffd098; }
+
+.studio Button:focus, #HeaderMenu Button:focus {
+    border-color: #8eb3e4;
+}
+.studio Button.tab:hover { color: #eff1f4; }
+
+.studio Button.tab.chosen {
+    background-color: #26282c;
+}
+
+.studio .field > .unity-base-field__input:hover {
+    border-color: #656c75;
+}
+
+.studio .field > .unity-base-field__input,
+.studio #LocalPath > .unity-base-field__input,
+.studio #PatternName > .unity-base-field__input,
+.studio .unity-toggle__checkmark, .studio .unity-base-popup-field__arrow,
+.studio .unity-scroller .unity-base-slider__dragger {
+    transition-property: background-color, scale, translate;
+    transition-duration: .09s;
+}
+
+.studio .field.ui-tap > .unity-base-field__input, .studio #LocalPath.ui-tap > .unity-base-field__input,
+.studio #PatternName.ui-tap > .unity-base-field__input {
+    background-color: #374655;
+    transition-duration: .035s;
+}
+.studio .field.ui-tap .unity-toggle__checkmark { scale: 1.15 1.15; }
+.studio .field:hover .unity-base-popup-field__arrow { translate: 0 1px; }
+.studio .unity-scroller .unity-base-slider__dragger:hover { scale: 1.12 1; }
+.studio.still Button, .studio.still .field > .unity-base-field__input,
+.studio.still #LocalPath > .unity-base-field__input,
+.studio.still #PatternName > .unity-base-field__input, .studio.still .field .unity-toggle__checkmark,
+.studio.still .field .unity-base-popup-field__arrow, .studio.still .unity-scroller .unity-base-slider__dragger {
+    transition-duration: 0s;
+}
+.studio.still Button.ui-tap, .studio.still Button:active,
+.studio.still .field.ui-tap .unity-toggle__checkmark, .studio.still .field:hover .unity-base-popup-field__arrow,
+.studio.still .unity-scroller .unity-base-slider__dragger:hover {
+    translate: 0 0;
+    scale: 1 1;
+}
+
+#MarkerPreview {
+    display: none;
+    flex-shrink: 0;
+    width: 36px;
+    height: 28px;
+}
+
+#Status {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+#SideMenu .unity-base-field__label {
+    -unity-text-align: middle-left;
+}
+
+.studio .layer-list {
+    min-height: 41px;
+    max-height: 164px;
+    margin: 5px 2px;
+    padding: 2px;
+    flex-shrink: 0;
+    background-color: #1b1e22;
+    border-radius: 3px;
+}
+
+.studio .layer-list .unity-list-view__item {
+    padding: 0;
+    background-color: rgba(0,0,0,0);
+}
+
+.studio Button.picture-row {
+    height: 36px;
+    padding-left: 51px;
+    padding-right: 3px;
+    -unity-text-align: middle-left;
+}
+
+.studio Button.picture-row > Image {
+    position: absolute;
+    left: 4px;
+    top: 3px;
+    width: 42px;
+    height: 28px;
+    background-color: #1c2026;
+}
+
+.studio Button.layer-flag {
+    width: 54px;
+    height: 36px;
+    padding: 0;
+    font-size: 13px;
+}
+
+.studio .gallery-row {
+    min-height: 62px;
+    flex-shrink: 0;
+    border-bottom-width: 1px;
+    border-bottom-color: var(--line);
+}
+
+.studio .art-image {
+    width: 82px;
+    height: 52px;
+    margin: 2px 12px 2px 3px;
+    background-color: #1c2026;
+    flex-shrink: 0;
+}
+
+.studio .art-fold {
+    flex-shrink: 0;
+    margin: 6px 2px;
+}
+
+.studio .art-fold > .unity-foldout__content {
+    margin-left: 0;
+    padding-top: 4px;
+}
+
+.studio .art-fold > .unity-foldout__toggle {
+    margin: 0;
+    padding: 5px 8px;
+    min-height: 30px;
+    border-radius: 3px;
+    background-color: #303338;
+    color: var(--text);
+    transition-property: background-color;
+    transition-duration: .08s;
+}
+
+.studio .art-fold > .unity-foldout__toggle:hover { background-color: #40454c; }
+.studio .art-fold > .unity-foldout__toggle .unity-toggle__checkmark {
+    -unity-background-image-tint-color: #b6c5d6;
+}
+
+#StagePad {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    overflow: hidden;
+}
+
+#LayerHandle {
+    position: absolute;
+    width: 19px;
+    height: 19px;
+    translate: -50% -50%;
+    border-color: #9ee5ff;
+    background-color: rgba(17,36,58,.65);
+    border-width: 2px;
+    border-radius: 12px;
+    align-items: center;
+    justify-content: center;
+    transition-property: scale, background-color;
+    transition-duration: .09s;
+}
+
+#LayerHandle > VisualElement {
+    width: 5px;
+    height: 5px;
+    border-radius: 3px;
+    background-color: white;
+}
+
+#RotateHandle, #ScaleHandle {
+    position: absolute;
+    translate: -50% -50%;
+    width: 12px;
+    height: 12px;
+    border-width: 2px;
+    border-color: #baecff;
+    background-color: #265070;
+}
+
+#RotateHandle {
+    border-radius: 8px;
+    border-color: #ffe6a6;
+    background-color: #675232;
+}
+
+#LayerHandle.dragging {
+    scale: 1.2 1.2;
+    background-color: #3967a3;
+}
+
+.studio.still .art-fold > .unity-foldout__toggle, .studio.still #LayerHandle {
+    transition-duration: 0s;
+    scale: 1 1;
+}
+
+.studio Button.sound {
+    color: #a2dfba;
+    background-color: #232f2a;
+    border-color: #44594f;
+}
+
+#SelectWindow .cue-options { min-height: 236px; }
+#SelectWindow #SoundEmpty {
+    height: 360px;
+    margin: 3px 2px;
+    -unity-text-align: middle-center;
+    background-color: #1f2125;
+}
+#SoundGroup { width: 150px; }
+#SoundSearch { min-width: 190px; }
+#SoundChoices {
+    height: 360px;
+    flex-shrink: 0;
+    margin: 3px 2px;
+    background-color: #1f2125;
+    border-radius: 3px;
+}
+.studio .sound-row {
+    padding: 0 5px;
+    height: 40px;
+    border-bottom-width: 1px;
+    border-bottom-color: #303338;
+}
+.studio .sound-row:hover { background-color: #2d3136; }
+.studio .sound-row.current { background-color: #28394d; }
+.studio .sound-title { margin-left: 12px; }
+.studio .sound-group, .studio .sound-length { width: 72px; font-size: 13px; color: var(--subtext); }
+.studio .sound-length { -unity-text-align: middle-right; margin-right: 12px; }
+.studio .sound-row Button { height: 28px; min-width: 56px; }
+.studio .sound-row .audition { color: #a2dfba; background-color: #222a28; border-color: #374c42; }
+.studio .sound-row .audition:hover { background-color: #35493d; }
+
+#SelectWindow.song-picker #Panel {
+    width: 708px;
+    max-width: 96%;
+    max-height: 92%;
+}
+#SongGroup { width: 137px; }
+#SongOrder { width: 107px; }
+#SongChoices, #SongEmpty {
+    height: 378px;
+    flex-shrink: 0;
+    margin: 3px 2px;
+    background-color: #1f2125;
+    border-radius: 3px;
+}
+.compact #SongChoices, .compact #SongEmpty { height: 270px; }
+#SongEmpty { -unity-text-align: middle-center; }
+#SongStatus, .studio .song-title, .studio .song-detail {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.studio .song-row { height: 54px; }
+.studio .song-row Button { min-width: 72px; }
+.studio .song-row Button.glyph { min-width: 32px; width: 32px; height: 32px; }
+.studio .song-row .song-info { margin: 0 10px; height: 46px; justify-content: center; }
+.studio .song-info Label { padding: 0; margin: 0; -unity-text-align: middle-left; }
+.studio .song-info .song-title { height: 23px; font-size: 15px; color: #e8ebef; }
+.studio .song-row .song-byline { margin: 0; height: 20px; }
+.studio .song-info .song-detail { height: 20px; font-size: 12px; color: var(--subtext); flex-shrink: 1; }
+.studio .song-info .song-score { margin-left: 9px; height: 20px; color: #93b7d8; font-size: 11px; flex-shrink: 0; }
+.studio .song-style { width: 49px; font-size: 13px; color: var(--subtext); -unity-text-align: middle-center; }
+.studio .song-tempo { width: 96px; font-size: 13px; -unity-text-align: middle-right; }
+.studio .song-row .sound-length { width: 51px; }
+
+#StageTools { display: none; }
+#HeaderMenu #Files { -unity-font-style: bold; }
+#HeaderMenu #FileName { padding-left: 8px; }
+#SelectWindow.file-menu {
+    align-items: flex-start;
+    justify-content: flex-start;
+    padding-top: 42px;
+    padding-left: 8px;
+    background-color: rgba(0,0,0,.08);
+}
+#SelectWindow.file-menu #Panel {
+    width: 310px;
+    padding: 6px;
+    background-color: #292c31;
+}
+#SelectWindow.file-menu #ModalTitle, #SelectWindow.file-menu #ModalClose { display: none; }
+#SelectWindow.file-menu #ModalBody { padding: 0; }
+#SelectWindow.file-menu .section {
+    margin: 5px 7px;
+    color: var(--subtext);
+    font-size: 12px;
+}
+#SelectWindow .file-command {
+    border-width: 0;
+    background-color: rgba(0,0,0,0);
+    -unity-text-align: middle-left;
+    justify-content: flex-start;
+    margin: 1px 2px;
+}
+#SelectWindow .file-command .file-shortcut {
+    position: absolute;
+    right: 7px;
+    top: 0;
+    bottom: 0;
+    margin: 0;
+    padding: 0;
+    -unity-text-align: middle-right;
+    color: #a4aebd;
+    font-size: 12px;
+}
+#SelectWindow .file-command:hover, #SelectWindow .file-command:focus { background-color: #394554; }
+#FooterMenu #QuantizeBtn, #FooterMenu #Join {
+    padding: 0 7px;
+    border-color: rgba(0,0,0,0);
+    background-color: rgba(0,0,0,0);
+}
+#FooterMenu #QuantizeBtn:hover, #FooterMenu #Join:hover { background-color: #353a40; }
+.studio .shortcut {
+    min-height: 27px;
+    margin: 0 3px;
+    border-bottom-width: 1px;
+    border-bottom-color: var(--line);
+}
+.studio .shortcut .keys { width: 142px; font-size: 13px; color: #abc6e6; }
+.studio .shortcut .action { font-size: 13px; color: #d7dce3; }
+.studio .subtabs {
+    padding: 2px;
+    background-color: #1e2024;
+    border-radius: 4px;
+    margin: 6px 2px;
+}
+.studio .subtabs Button {
+    margin: 0;
+    border-width: 0;
+    color: #b9bfc8;
+    background-color: rgba(0,0,0,0);
+}
+.studio .subtabs Button:hover { background-color: #2d3138; }
+.studio .subtabs Button.chosen {
+    color: #ecf4ff;
+    background-color: #394657;
+}
+#Playhead {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background-color: white;
+}
+#HeadGrip {
+    position: absolute;
+    top: 0;
+    left: -3px;
+    width: 8px;
+    height: 6px;
+    background-color: white;
+}
+
+/* 좁은 창에서는 재생줄과 도구 사이 간격을 줄이고 세로 창은 속성을 아래에 둔다. */
+.compact #GameView { height: 39%; }
+.compact #Transport, .compact #FooterMenu, .compact #HeaderMenu {
+    height: 40px;
+    padding: 1px 4px;
+}
+.compact #Transport Button, .compact #FooterMenu Button {
+    padding: 0 5px;
+    margin: 1px;
+    min-width: 29px;
+}
+.compact #Transport Button.glyph, .compact #FooterMenu Button.glyph { width: 30px; padding: 4px; }
+.compact .divider { margin: 0 3px; }
+.compact .readout { font-size: 14px; min-width: 68px; }
+.compact #TimeDisplay { display: none; }
+.stacked #Workspace { flex-direction: column; }
+.stacked #SideMenu { height: 36%; border-top-width: 1px; border-top-color: var(--line); }
+.stacked #GameView { height: 46%; }
+.stacked #TimeDisplay { display: flex; }
+
+.studio.rhythm-only #GameView,
+.studio.rhythm-only #SideMenu,
+.studio.rhythm-only #Expand,
+.studio.rhythm-only #AddEventButton,
+.studio.rhythm-only #AddSoundButton,
+.studio.rhythm-only #AutoPlayButton {
+    display: none;
+}
+
+#HeaderMenu #RhythmView.chosen {
+    background-color: #32465e;
+    color: #daebff;
+}
+
+.studio.rhythm-only #TimeDisplay { display: flex; }
+
+.studio .clip-item {
+    min-height: 70px;
+    padding: 5px 0;
+    border-bottom-width: 1px;
+    border-bottom-color: var(--line);
+}
+.studio .clip-item > .row { width: 208px; }
+.studio .clip-item .title { margin: 2px 4px; font-size: 14px; }
+.studio .clip-item .hint { margin: 1px 4px; }
+.studio .clip-icon, .studio .sheet-picture {
+    background-color: #191d24;
+    border-radius: 4px;
+    width: 54px;
+    height: 54px;
+    margin-right: 8px;
+}
+.studio .clip-layout { margin: 6px 0; }
+.studio .clip-preview { width: 194px; margin-right: 15px; }
+.studio .clip-preview .sheet-picture { width: 194px; height: 132px; margin: 0; }
+.studio .clip-caption { -unity-text-align: middle-center; }
+.studio .clip-preview Button { padding: 1px 4px; }
+.studio .clip-layout .field > .unity-base-field__label { min-width: 97px; width: 97px; }
+.studio .trail-preview {
+    height: 116px;
+    margin: 10px 3px;
+    background-color: #191d24;
+    border-radius: 4px;
+    overflow: hidden;
+}

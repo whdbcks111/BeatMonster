@@ -1,0 +1,609 @@
+BeatMonster의 음악, 효과음과 애니메이션
+
+공식 전투 음악 16곡과 편집기 악보
+HydroGene
+https://hydrogene.itch.io/high-quality-8-bit-musics
+https://hydrogene.itch.io/high-quality-16-bit-music
+CC0 1.0 Universal  https://creativecommons.org/publicdomain/zero/1.0/
+제작자는 이 곡을 AI 학습에 쓰지 말아 달라고 요청합니다.
+
+1-1  풍차 마을    Slay The Evil
+1-2  물레방앗간 다리    Space Adventure
+1-3  가시밭이 된 과수원    Rush Point
+1-4  버섯 숲의 결투    MonsterVania #1
+2-1  산기슭 나루터    Unknown Planet
+2-2  무너진 돌다리    Boss Battle
+2-3  폐광의 지름길    Perilous Dungeon
+2-4  번개 치는 고갯길    Last Mission
+3-1  북소리 초소    Battle Theme II (full)
+3-2  찢어진 군기    Traveling the Sky
+3-3  봉화 언덕    Battle Theme IV (full)
+3-4  해자를 건너서    The Evil One
+4-1  굳게 닫힌 성문    MonsterVania #2
+4-2  달빛 정원    Infinite Darkness
+4-3  거울 회랑    Jester Battle
+4-4  왕좌에 깃든 망령    Strong Boss
+
+이전 맵과 제작 예제에서 쓰는 HydroGene의 곡
+I am not clumsy, Mechanical Complex, Truth, Crisis
+
+레벨 에디터의 추가곡 301곡
+CC0 1.0 Universal  https://creativecommons.org/publicdomain/zero/1.0/
+음악을 배포한 원작자의 이름과 곡을 받은 곳입니다. 여러 조건을 고를 수 있는 곡은 CC0로 사용했습니다.
+https://opengameart.org/content/faq#q-multilicense
+일부 곡은 파일 형식을 바꾸고 음량이나 끝부분의 무음을 조정했습니다.
+Boss Battle No. 8은 작곡가가 따로 제공한 도입부와 반복 구간을 순서대로 연결했습니다.
+일부 MIDI의 빠르기를 음악에 맞췄습니다. 원본의 음높이와 연주 순서는 유지했습니다.
+HydroGene은 음악을 AI 학습에 쓰지 말아 달라고 요청합니다.
+
+3xBlast
+  7 Pop-Punk Chiptune tracks
+  https://opengameart.org/content/7-pop-punk-chiptune-tracks
+    A Band of Jellyfish
+    Babe, You Look Poggers Tonight!
+    If You're Thinking About Giving Up, Think Again Because I Believe In You!
+    Let's Go, Olive Boy!
+    Now This Is A Waterpark!
+    Thanks For Listening!
+    The Best Move Is To Keep Going
+
+Alex McCulloch (Pro Sensory)
+  Action Packed Jazz Chiptune
+  https://opengameart.org/content/action-packed-jazz-chiptune
+    Jazz Chiptune
+  Castle In Darkness ( Chiptune) 2
+  https://opengameart.org/content/castle-in-darkness-chiptune-2
+    Castle in the Darkness 2
+  Sword Of Mystery
+  https://opengameart.org/content/sword-of-mystery
+    Sword of Mystery
+
+ansimuz
+  https://opengameart.org/content/boss-fight-2
+    Boss Fight 2
+  Going Up - adventure Chiptune
+  https://opengameart.org/content/going-up-adventure-chiptune
+    Going Up
+  Phantasy Battle Encounter Chiptune
+  https://opengameart.org/content/phantasy-battle-encounter-chiptune
+    Phantasy Battle Encounter
+  https://opengameart.org/content/phantasy-boss-battle-encounter
+    Phantasy Boss Battle Encounter
+
+Aureolus_Omicron
+  15 Melodic RPG Chiptunes
+  https://opengameart.org/content/15-melodic-rpg-chiptunes
+    Airship
+    The Evil One
+    Battle 1
+    Battle 2
+    Castle on the Mountain
+    Pavane
+
+Bobjt
+  https://opengameart.org/content/battle-zero
+    Battle Zero
+
+celestialghost8
+  8 bit battle theme (famitracker)
+  https://opengameart.org/content/8-bit-battle-theme-famitracker
+    8 Bit Battle Theme
+
+Centurion_of_war
+  https://opengameart.org/content/agressive-action
+    Agressive Action
+  https://opengameart.org/content/confrontation-1
+    Confrontation
+  https://opengameart.org/content/die-hard-battle
+    Die Hard Battle
+  https://opengameart.org/content/gods-forbid
+    Gods Forbid
+
+Chasersgaming
+  https://opengameart.org/content/sickboss
+    SickBoss
+
+Chester01
+  https://opengameart.org/content/epic-combat
+    Epic Combat
+
+Cleyton Kauffman
+https://soundcloud.com/cleytonkauffman
+  https://opengameart.org/content/rpg-battle-theme-ii
+    RPG Battle Theme II
+
+CodeManu
+  The Slimeking's Tower OST (Retro like)
+  https://opengameart.org/content/the-slimekings-tower-ost-retro-like
+    Slimeking's Tower - Alpha
+    Slimeking's Tower - Delta
+    Slimeking's Tower - Epsilon
+    Slimeking's Tower - Gamma
+
+congusbongus
+  Lasso Lady (seamless loop)
+  https://opengameart.org/content/lasso-lady-seamless-loop
+    Lasso Lady
+  https://opengameart.org/content/uphill-battle
+    Uphill Battle
+
+DJ CrisP
+  https://opengameart.org/content/challenge-accepted
+    Challenge Accepted
+
+Emma_MA
+  https://opengameart.org/content/snes-rpg-overworld
+    SNES RPG Overworld
+
+G_P
+  Bossfight_
+  https://opengameart.org/content/bossfight-1
+    Bossfight
+
+haruta
+  unique boss battle
+  https://opengameart.org/content/unique-boss-battle
+    Unique Boss Battle
+
+Holizna
+  Adventure Chiptunes (Collection)
+  https://opengameart.org/content/adventure-chiptunes-collection
+    Level 3
+    Level 1
+    Space Castle
+    Gamer 6969
+    Red Skies
+    Dance Till You Die
+    Rising Hero
+  Game Boi (Collection)
+  https://opengameart.org/content/game-boi-collection
+    Game BOI 2
+    Game BOI 3
+    Game BOI 4
+    Game BOI 1
+
+HydroGene
+  High Quality 16-bit RPG Music
+  https://hydrogene.itch.io/high-quality-16-bit-music
+    Battle Theme I
+    Battle Theme III
+    Demon King Castle
+    Volcanic Crater
+    Dangerous Cave
+    Magic Temple
+    Military Base
+    Dark Factory
+    Long Journey
+    Dwarven Mine
+    Pyramid
+    Unknown Island
+    The Old Magician
+    Royal Castle
+    Lively City
+    Wood Forest Town
+    East Town
+  High Quality 8-bit / Chiptune Musics
+  https://hydrogene.itch.io/high-quality-8-bit-musics
+    The Quiet Spy
+    Jester Theme
+
+iamoneabe
+  Vintage Collection VGM SFX tracks & Stuff VOL II
+  https://opengameart.org/content/vintage-collection-vgm-sfx-tracks-stuff-vol-ii
+    Sinistrance
+    Some Cave
+    Spookypop 3
+    Trick Arc
+    Tsar
+    Tusk
+    Unit Lost
+
+Jonathan So
+  https://opengameart.org/content/mecha-collection
+    Mecha Collection
+
+Juhani Junkala (SubspaceAudio)
+  12 Music Loops
+  https://opengameart.org/content/12-music-loops
+    Heavy Metal Chiptunes - Stage F
+    Retro Sports - Stage 3
+    Retro Sports - Final Stage
+    Super Action Chiptunes - Stage 6
+    Super Action Chiptunes - Stage 7
+    Super Action Chiptunes - Stage 9
+    Gojira Battle A
+    Space Upbeat F
+    Storytime
+  4 Chiptunes (Adventure)
+  https://opengameart.org/content/4-chiptunes-adventure
+    Chiptune Adventures - Boss Fight
+    Chiptune Adventures - Stage 2
+  5 Chiptunes (Action)
+  https://opengameart.org/content/5-chiptunes-action
+    Retro Game - Level 1
+    Retro Game - Level 2
+    Retro Game - Level 3
+
+Komiku (Loyalty Freak Music)
+  Helice Incredible Adventure (  Fantasy Disco RPG Battle Music and Midi files Pack )
+  https://opengameart.org/content/helice-incredible-adventure-fantasy-disco-rpg-battle-music-and-midi-files-pack
+    I'm in the Not-a-Club
+    The Ruins
+    Captain Glouglou contest
+    The promoters of capitalism
+    Big Boss Hélice
+    To fight a spell by dancing
+    Fighting the Sellers's machine
+    The biggest capitalist machine you've ever seen
+    Dance with two or more
+    You need to dodge that spell
+    We have to dance TOGETHER
+    Road 4 Fight
+    Little town before Big city
+    The journey begins
+    Road 1 Fight
+    Road 2 Fight
+    Road 3 Fight
+    The Test
+    Dropda Basstion city
+    To be a penguin and be chased by a penguin eater
+    Pop City
+    Everything is groovy (How to move your body)
+    Cliff Road Fight
+    Disco Challenge
+
+LemonheadVGM
+  7DaysofVGM Free Asset Pack
+  https://opengameart.org/content/7daysofvgm-free-asset-pack
+    Cosmic Combatants
+    Blast Off
+    Extraterrestrial Trials
+
+Locomule
+  https://opengameart.org/content/boss-fight-bounce
+    Boss Fight Bounce
+
+lordlittlepants
+  https://opengameart.org/content/riderquest-battle-theme
+    RiderQuest Battle Theme
+
+megupets
+https://www.megupets.com/
+  https://opengameart.org/content/hey-boss
+    Hey Boss!
+
+MintoDog
+  8bit Action Boss Battle
+  https://opengameart.org/content/8bit-action-boss-battle
+    8Bit Action Boss Battle
+  8bit Action Final Boss Battle
+  https://opengameart.org/content/8bit-action-final-boss-battle
+    8Bit Action Final Boss Battle
+  8bit Action Miniboss Battle
+  https://opengameart.org/content/8bit-action-miniboss-battle
+    8Bit Action Miniboss Battle
+  https://opengameart.org/content/castle-stage
+    Castle Stage
+  Fairy Boss Battles
+  https://opengameart.org/content/fairy-boss-battles
+    Fairy Boss Battles Bpm185
+  https://opengameart.org/content/heat-boss-battle
+    Heat Boss Battle
+  https://opengameart.org/content/space-boss-battle
+    Space Boss Battle
+
+nene
+  Boss Battle #1 [8-bit re-upload]
+  https://opengameart.org/content/boss-battle-1-8-bit-re-upload
+    Boss Battle No. 1
+  Boss Battle #2 [8-bit Re-upload]
+  https://opengameart.org/content/boss-battle-2-8-bit-re-upload
+    Boss Battle No. 2
+  Boss Battle #3 [8-bit re-upload]
+  https://opengameart.org/content/boss-battle-3-8-bit-re-upload
+    Boss Battle No. 3
+  Boss Battle #4 [8-bit re-upload]
+  https://opengameart.org/content/boss-battle-4-8-bit-re-upload
+    Boss Battle No. 4
+  Boss Battle #5 [8-bit]
+  https://opengameart.org/content/boss-battle-5-8-bit
+    Boss Battle No. 5
+  Boss Battle #6 [8-bit]
+  https://opengameart.org/content/boss-battle-6-8-bit
+    Boss Battle No. 6
+  Boss Battle #8 [Retro]
+  https://opengameart.org/content/boss-battle-8-retro
+    Boss Battle No. 8
+
+PeakMusic
+  Retro Chiptune (Action)
+  https://opengameart.org/content/retro-chiptune-action
+    Retro Chiptune 1
+
+phoenix1291
+  Music Pack 1
+  https://opengameart.org/content/music-pack-1
+    Music Pack 1 - Track 01
+    Music Pack 1 - Track 06
+    Music Pack 1 - Track 09
+    Music Pack 1 - Track 05
+    Music Pack 1 - Track 02
+    Music Pack 1 - Track 03
+    Music Pack 1 - Track 04
+    Music Pack 1 - Track 07
+    Music Pack 1 - Track 10b
+    Music Pack 1 - Track 08b
+
+Pixel-boy (Sparklin Labs)
+https://github.com/sparklinlabs/superpowers-asset-packs
+  Superpowers assets music
+  https://opengameart.org/content/superpowers-assets-music
+    Medieval Fantasy 1
+    Medieval Fantasy 2
+    Medieval Fantasy 5
+    Medieval Fantasy 6
+    Ninja Adventure 1
+    Ninja Adventure 3
+    Ninja Adventure 4
+    Ninja Adventure 5
+    Ninja Adventure 6
+    Ninja Adventure 11
+    Ninja Adventure 12
+    Ninja Adventure 13
+    Ninja Adventure 14
+    Ninja Adventure 18
+    Prehistoric Platformer 1
+    Prehistoric Platformer 2
+    Prehistoric Platformer 6
+    Prehistoric Platformer 7
+    RPG Battle 1
+    RPG Battle 2
+    RPG Battle 3
+    RPG Battle 6
+    RPG Battle 7
+    RPG Battle 8
+    RPG Battle 10
+    RPG Battle 13
+    RPG Battle 16
+    Western 1
+    Western 2
+    Western 3
+    Western 5
+    Western 7
+    Western 8
+
+pmiller
+  Chiptune Battle Music
+  https://opengameart.org/content/chiptune-battle-music
+    Battle Music 01
+  Free NES Music Pack
+  https://opengameart.org/content/free-nes-music-pack
+    Doom
+    Blues
+    Cheery
+    Hectic
+    Jazz
+    Lost Blues
+    Soft Then Loud
+    Upbeat
+
+Ragnar Random
+https://ragnarrandom.itch.io/retro-game-music
+  Fakebit / Chiptune Music Pack
+  https://opengameart.org/content/fakebit-chiptune-music-pack
+    It Is Dangerous to Be Lonely Without a Sword
+    Angry Bullfrogs Riding Motorbikes
+    Castle Nosferatu
+    Escape from the Planet of the Lobsters
+    Fire Breathing Turtle Boss
+    The Town Where I Got the Magic Bottle
+    Quest of Magic Cowboy Dude
+    Street Punks Fighting to Save the Princess
+    Wandering Around Looking for Ammunition
+    You Owe Me for the Door Repair
+    Youthful Elf Seeking Adventure
+    Under the Hill and Down the Drain
+    Return to the Planet of the Lobsters
+    Rock City Ransom
+    Ultra Legend of the Mega Quest Alpha
+    Tower of the Vampire
+    I Beat the Final Dungeon and All I Got Was This Lousy Triangle
+    Samurai Eats Ninja for Breakfast
+    Poison the Sultan with Saltpeter
+    Dinosaur Island Trailer Park
+    Youthful Elf in the Dark World
+    Hungry Ghost Fever
+    I Have No Joystick and I Must Press Start
+    Super Scary Cave Dragon
+    Hammer of the Berserker
+    In the Land of Morose Where the Ladies Smoke Cloves
+    Lost Rune of the Wind Princess
+    Hostile Planet
+    Adventure Cats Pirate Radio
+    The Creeper
+    Chick with Weapon
+    Reason of the Itch
+    This Mad Gnosis
+    Dinosaur Spirit Guide
+    Welcome to Warp Zone
+    Here a Captive Heart Busted
+    We Got the Crud
+    Princess Princess
+    Jonathan Livingston Sea Cucumber
+    Cassette Culture
+    Helgi the Hero Bold
+    Haunted Forest of Iarnvid
+    Savage Circuitboard
+    Castle of the Goblin Queen
+    Viroid Planet
+
+request
+  Rin's Theme (Loopable chiptune, adventure/battle BGM)
+  https://opengameart.org/content/rins-theme-loopable-chiptune-adventurebattle-bgm
+    Rin's Theme
+
+Julie Damsgaard (Spring Spring)
+https://spring-enterprises.neocities.org/
+  A Few Famitracks
+  https://opengameart.org/content/a-few-famitracks
+    Military Confrontation
+    Battle
+  Aeitia PD Famitracker Chiptune Dump
+  https://opengameart.org/content/aeitia-pd-famitracker-chiptune-dump
+    Takeoff for Combat
+  https://opengameart.org/content/battle-wazeel
+    Battle! Wazeel!
+  https://opengameart.org/content/battle-vs-minor-gyokaijuu
+    Battle! vs Minor Gyokaijuu
+  Birbotronic/DoogDoog soundtrack
+  https://opengameart.org/content/birbotronicdoogdoog-soundtrack
+    Birbotronic
+    Birbotronic - Track 02
+    Birbotronic - Biome 2
+    Birbotronic - Boss
+    Birbotronic - Trifox Tower 2
+    Doogdoog
+    Doogdoog - Music Level 1
+    Doogdoog - Track 14
+  https://opengameart.org/content/boss-8
+    Boss 8
+  Corrosive Caverns II: Original Soundtrack
+  https://opengameart.org/content/corrosive-caverns-ii-original-soundtrack
+    Cave Hub
+    Sketch B-1
+    Wonderful Wastepile II
+  https://opengameart.org/content/egyptian-fortress-boss
+    Egyptian Fortress Boss
+  https://opengameart.org/content/great-boss
+    Great Boss
+  https://opengameart.org/content/most-stereotypical-boss-theme-ever
+    Most Stereotypical Boss Theme Ever
+  Society In Ruins
+  https://opengameart.org/content/society-in-ruins
+    Society in Ruins
+  Space Captain Yanya - Original Soundtrack
+  https://opengameart.org/content/space-captain-yanya-original-soundtrack
+    Space Battle
+  https://opengameart.org/content/the-burger-pope-boss-theme
+    The Burger Pope - Boss Theme
+
+Julie Damsgaard (Spring Spring), VinsCool
+  Haydenwoffle .it Soundtrack
+  https://opengameart.org/content/haydenwoffle-it-soundtrack
+    Haydenwoffle - Battle
+    Doggo
+    Haydenwoffle - Forest
+    Glimmer
+    Hayden
+    Hideout
+    Prison
+    Puppyland
+
+Sudocolon
+  https://opengameart.org/content/chip-bit-danger
+    Chip Bit Danger
+  https://opengameart.org/content/final-castle
+    Final Castle
+
+tamesu
+  https://opengameart.org/content/assumed-battle
+    Assumed Battle
+  https://opengameart.org/content/nostalgic-battle
+    Nostalgic Battle
+  https://opengameart.org/content/spiteful-fight
+    Spiteful Fight
+
+Technodono
+  Chiptune inspired music pack
+  https://opengameart.org/content/chiptune-inspired-music-pack
+    In a Blink
+    Crumbling Castles
+    Sea Ventures
+    The Fast Lane
+    Super Overworld
+    Evil Forest
+
+Ted Kerr (Wolfgang_)
+  8-Bit Cave Loop
+  https://opengameart.org/content/8-bit-cave-loop
+    8-Bit Cave
+  8-Bit RPG Battle/Encounter Theme
+  https://opengameart.org/content/8-bit-rpg-battleencounter-theme
+    RPG Battle Encounter
+
+Tsorthan Grove
+  8-bit Dungeon
+  https://opengameart.org/content/8-bit-dungeon
+    8-Bit Dungeon
+
+Umplix
+  https://opengameart.org/content/a-knights-challenge
+    A Knight's Challenge
+  https://opengameart.org/content/the-final-mega-boss
+    The Final Mega Boss!
+
+Zane Little Music
+  10 Free Chiptune Tracks (A Bag of Chips)
+  https://opengameart.org/content/10-free-chiptune-tracks-a-bag-of-chips
+    Stumble Around
+    Space Cadet Training Montage
+    Post-Adventure Tea Party
+    The World Is Ours
+    It Takes a Hero
+    Face the Facts
+    100 Victories
+    Dizzy Racing
+    Sinister Abode
+  10 More Chiptune Tracks (Another Bag of Chips)
+  https://opengameart.org/content/10-more-chiptune-tracks-another-bag-of-chips
+    Hush Hamlet
+    The Cool Factor
+    Sideways City
+    Poker Night
+    Starlight City
+    Backup Plan
+    Glizzy Elf Forest Interrupted by Grizzly Dwarf Thief Battle
+    Insect Factory
+    Old Tricks
+  https://opengameart.org/content/heroic-loop
+    Heroic Loop
+  Spooky Action Loop ["Hallow Quest"]
+  https://opengameart.org/content/spooky-action-loop-hallow-quest
+    Hallow Quest
+
+보스와 전투 효과
+새 보스 원화와 공격 동작, 투사체 그림은 OpenAI 이미지 생성 도구로 제작하고 게임에 맞게 나누고 다듬었습니다.
+북과 종, 돌진과 버티기 소리는 이 게임을 위해 합성했습니다.
+
+내장 8비트 효과음 274개
+PlinkFX 0.3.0, Maximilian Feix
+https://github.com/maximilianfeix/plinkfx/tree/7e5f6a477037679a29df9c5141e9853b1267e7d8
+CC0 1.0 Universal  https://creativecommons.org/publicdomain/zero/1.0/
+게임에는 원본에서 합성한 48 kHz WAV를 사용했습니다. 합성기 코드는 포함하지 않았습니다.
+
+검을 맞댄 불씨와 피격 불꽃
+https://github.com/patch-gg/pixelfx/tree/5294518ce7c72e48b6100a744596e0acf57f2826
+검을 맞댄 불씨는 이 프로젝트에서 그려 PixelFX로 렌더링했습니다. 피격 불꽃은 impacts/crit-hit의 방향과 색을 바꿨습니다.
+
+MIT License
+
+Copyright (c) 2026 Patch
+Copyright (c) 2026 Hugo Duprez
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

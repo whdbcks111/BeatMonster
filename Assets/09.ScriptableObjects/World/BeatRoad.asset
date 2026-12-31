@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5a4e7f4ab6494841b67d06f7a7a836d8, type: 3}
+  m_Name: BeatRoad
+  m_EditorClassIdentifier: Assembly-CSharp::_02.Scripts.ScriptableObjects.WorldData
+  worldName: "바람들 마을"
+  worldBackground: {fileID: 21300000, guid: 973a56f90f900bb43bc72f61bf87f54d, type: 3}
+  worldGround: {fileID: 21300000, guid: f9b495bb7555f4f4eb3da2d951e12f86, type: 3}
+  stages:
+  - boss: {fileID: 4796278699096069792, guid: addddc19a4d39f74c8455bb08fb6408d, type: 3}
+    levelFileAsset: {fileID: 4900000, guid: 01a2b6c8dda274258d00078884a17f4e, type: 3}
+  - boss: {fileID: 6075062388920196301, guid: d630080c0e0a998449bfda36d9c5d0eb, type: 3}
+    levelFileAsset: {fileID: 4900000, guid: 01a2b6c8dda87ee38b62070ea648b33c, type: 3}
+  - boss: {fileID: 6358740152867516195, guid: 8d5acac717c1bde48b5c49681346630f, type: 3}
+    levelFileAsset: {fileID: 4900000, guid: 01a2b6d27a4f7b9a95110290979190c9, type: 3}
+  - boss: {fileID: 5210267023388209086, guid: bc429e7b60dd43346a4c6aa7d3905b60, type: 3}
+    levelFileAsset: {fileID: 4900000, guid: 01a2b6c8dda970a19242384a10d2ec99, type: 3}

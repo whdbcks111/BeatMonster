@@ -1,0 +1,11 @@
+{
+  "colors": [
+    {"source": "Tide", "hue": 205, "radius": 32},
+    {"source": "Gale", "name": "CutGale", "hue": 205, "radius": 32},
+    {"source": "Barb", "name": "GuardBarb", "hue": 40, "radius": 22},
+    {"source": "Arrow", "name": "CutArrow"},
+    {"source": "Bolt", "name": "CutBolt"},
+    {"source": "Boulder", "name": "CutBoulder"},
+    {"source": "Mallet", "name": "GuardMallet"}
+  ]
+}

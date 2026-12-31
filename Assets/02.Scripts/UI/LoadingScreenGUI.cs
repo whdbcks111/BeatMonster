@@ -1,5 +1,6 @@
 using System;
 using Cysharp.Threading.Tasks;
+using _02.Scripts.Settings;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -21,6 +22,7 @@ namespace _02.Scripts.UI
 
         private float _dotTimer;
         private int _dotCount;
+        internal event Action Revealing;
         
         private void OnEnable()
         {
@@ -42,18 +44,27 @@ namespace _02.Scripts.UI
 
         private void Update()
         {
+            if (!IsVisible) return;
+            if (GameSettings.settings.reduceMotion)
+            {
+                _loadingLabel.text = "불러오는 중";
+                _loadingImage.style.scale = Vector2.one;
+                return;
+            }
             _dotTimer += Time.unscaledDeltaTime;
             if (_dotTimer >= loadingTextTime)
             {
                 _dotTimer = 0f;
                 _dotCount = _dotCount % 3 + 1;
-                _loadingLabel.text = "Loading" + new string('.', _dotCount);
+                _loadingLabel.text = "불러오는 중" + new string('.', _dotCount);
             }
 
             _loadingImage.style.scale = new Vector2(1f, 
                 1f + (1f + Mathf.Sin((Time.unscaledTime % loadingTextTime) / loadingTextTime * Mathf.PI * 2f)) / 2f * 0.3f);
         }
         
+        public bool IsVisible => _loadingPanel != null && _loadingPanel.style.display == DisplayStyle.Flex;
+
         public void ShowLoadingPanel(Action onComplete = null)
         {
             if (_loadingPanel.style.display == DisplayStyle.Flex) return;
@@ -68,7 +79,7 @@ namespace _02.Scripts.UI
             
             for(var t = 0f; t <= 1f; t += Time.unscaledDeltaTime / loadingPanelFadeTime) {
                 _loadingPanel.style.opacity = t;
-                await UniTask.Yield();
+                await UniTask.Yield(destroyCancellationToken);
             }
             _loadingPanel.style.opacity = 1f;
         }
@@ -82,12 +93,13 @@ namespace _02.Scripts.UI
         
         public async UniTask HideLoadingPanelAsync()
         {
-            await UniTask.Delay(TimeSpan.FromSeconds(minLoadingTime));
+            await UniTask.Delay(TimeSpan.FromSeconds(minLoadingTime), cancellationToken: destroyCancellationToken);
+            Revealing?.Invoke();
             
             for(var t = 0f; t <= 1f; t += Time.unscaledDeltaTime / loadingPanelFadeTime)
             {
                 _loadingPanel.style.opacity = 1f - t;
-                await UniTask.Yield();
+                await UniTask.Yield(destroyCancellationToken);
             }
             _loadingPanel.style.opacity = 0f;
             

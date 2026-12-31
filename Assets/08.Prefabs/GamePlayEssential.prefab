@@ -218,7 +218,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 3.95, y: 2.47, z: 0}
-  m_LocalScale: {x: 0.3, y: 0.3, z: 0.3}
+  m_LocalScale: {x: 0.075, y: 0.075, z: 0.075}
   m_ConstrainProportionsScale: 1
   m_Children: []
   m_Father: {fileID: 5542436985317466951}
@@ -10781,6 +10781,11 @@ MonoBehaviour:
   skillBallPrefab: {fileID: 9030259031994599765, guid: 6dbf6bc4533d42a46b3a18a92adb1ba3, type: 3}
   hitAudioSource: {fileID: 4937373400619813285}
   hitSoundVolume: 15
+  guardSplash:
+  - {fileID: 21300000, guid: 9d3cd4d8557cd9f468e847b908cbf2b9, type: 3}
+  - {fileID: 21300000, guid: 81afd2fb50426fc45885bd367dbbe736, type: 3}
+  - {fileID: 21300000, guid: 1a6641ad40e8343439d712658dc4ba75, type: 3}
+  - {fileID: 21300000, guid: acd830833f130054b92a19e23e6bc200, type: 3}
 --- !u!50 &4624173400155448263
 Rigidbody2D:
   serializedVersion: 5

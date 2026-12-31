@@ -12,7 +12,8 @@ namespace Editor
 
             var noteObject = (NoteObject)target;
             
-            EditorGUILayout.LabelField("Appear Beat", $"{noteObject.note?.appearBeat ?? 0f}");
+            EditorGUILayout.LabelField("기본 입력", noteObject.hitType.ToString());
+            EditorGUILayout.HelpBox("판정 박과 비행 시간은 레벨 에디터에서 노트별로 설정합니다.", MessageType.Info);
         }
     }
 }

@@ -1,6 +1,5 @@
 using System;
 using _02.Scripts.Level;
-using Newtonsoft.Json;
 using UnityEngine;
 
 namespace _02.Scripts.ScriptableObjects
@@ -9,6 +8,7 @@ namespace _02.Scripts.ScriptableObjects
     public class WorldData : ScriptableObject
     {
         public string worldName;
+        public string DisplayName => worldName;
         public Sprite worldBackground;
         public Sprite worldGround;
         
@@ -21,7 +21,14 @@ namespace _02.Scripts.ScriptableObjects
         public Boss boss;
         public TextAsset levelFileAsset;
         
-        [NonSerialized] private Manager.Level _levelDataCache = null;
-        public Manager.Level levelData => _levelDataCache ??= JsonConvert.DeserializeObject<Manager.Level>(levelFileAsset.text);
+        [NonSerialized] private Manager.Level _levelDataCache;
+        public Manager.Level levelData => _levelDataCache ??= ReadLevel();
+
+        public Manager.Level ReadLevel()
+        {
+            var key = "Chapters/" + levelFileAsset.name;
+            if (Resources.Load<TextAsset>(key) != levelFileAsset) key = levelFileAsset.name;
+            return Manager.Level.Parse(levelFileAsset.text, "$" + key);
+        }
     }
 }

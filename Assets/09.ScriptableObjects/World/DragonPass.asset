@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5a4e7f4ab6494841b67d06f7a7a836d8, type: 3}
+  m_Name: DragonPass
+  m_EditorClassIdentifier: Assembly-CSharp::_02.Scripts.ScriptableObjects.WorldData
+  worldName: "용의 산길"
+  worldBackground: {fileID: 21300000, guid: 973a56f90f900bb43bc72f61bf87f54d, type: 3}
+  worldGround: {fileID: 21300000, guid: f9b495bb7555f4f4eb3da2d951e12f86, type: 3}
+  stages:
+  - boss: {fileID: 1422473080259666843, guid: 0c897c411ba9f6446a14815219fecdf5, type: 3}
+    levelFileAsset: {fileID: 4900000, guid: 01a2b6d27a577b8c9bc048915f7f5755, type: 3}
+  - boss: {fileID: 6248826037124032841, guid: 59007ca46f57a624587cc1137c59c86e, type: 3}
+    levelFileAsset: {fileID: 4900000, guid: 01a2b6c8dda97213b37fdc7996dadf61, type: 3}
+  - boss: {fileID: 6206124854419473470, guid: f25b7e5ba8e18fc448f7cc2633cf0995, type: 3}
+    levelFileAsset: {fileID: 4900000, guid: 01a2b6d27a5776daa1a48a322175b6e9, type: 3}
+  - boss: {fileID: 4102727285172024509, guid: ae20dc58a4245d140b965308068b04b6, type: 3}
+    levelFileAsset: {fileID: 4900000, guid: 01a2b6c8dda97e9aa29129dd53f92390, type: 3}

@@ -1,0 +1,87 @@
+#Background {
+    flex-grow: 1;
+    justify-content: center;
+    align-items: center;
+    background-color: #244d81;
+    background-image: resource("BeatArt/UI/Track");
+    -unity-background-scale-mode: scale-and-crop;
+}
+.cal-panel {
+    width: 968px;
+    max-width: 95%;
+    padding: 32px 48px 44px 48px;
+    align-items: center;
+}
+.cal-row {
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+}
+.cal-kicker, .cal-heading, .cal-guide, #OffsetLabel {
+    width: 100%;
+    white-space: normal;
+    -unity-text-align: middle-center;
+}
+.cal-panel .cal-kicker, #OffsetLabel {
+    color: var(--pen);
+    font-size: 25px;
+    -unity-font-style: bold;
+    margin: 6px 0;
+}
+.cal-heading {
+    margin: 12px 0 4px 0;
+    font-size: 34px;
+    -unity-font-style: bold;
+}
+.cal-panel .cal-guide {
+    font-size: 21px;
+    margin-bottom: 12px;
+    color: #393849;
+}
+#Hint {
+    margin: 9px 0 16px 0;
+    min-height: 35px;
+    font-size: 20px;
+}
+.cal-panel Button {
+    height: 60px;
+    min-width: 187px;
+    padding: 0 20px 4px 20px;
+    margin: 4px;
+    font-size: 22px;
+}
+#Bluetooth, #Wired { width: 312px; }
+#Fine Button { min-width: 125px; height: 50px; }
+#Adjust { width: 420px; height: 40px; }
+#Rail {
+    height: 58px;
+    width: 620px;
+    max-width: 86%;
+    align-items: center;
+    justify-content: center;
+}
+#Line {
+    height: 4px;
+    width: 100%;
+    background-color: #393849;
+}
+#Dot, #Target {
+    position: absolute;
+    align-self: center;
+    border-radius: 26px;
+}
+#Target {
+    width: 44px;
+    height: 44px;
+    border-width: 4px;
+    border-color: #1a4896;
+    background-color: #fff;
+}
+#Dot {
+    width: 24px;
+    height: 24px;
+    background-color: #ed4239;
+    border-width: 2px;
+    border-color: #151727;
+}

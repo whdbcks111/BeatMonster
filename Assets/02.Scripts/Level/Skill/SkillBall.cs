@@ -34,8 +34,8 @@ namespace _02.Scripts.Level.Skill
                 transform.position = Vector3.Lerp(startPos, endPos, i);
             }
             
-            DestroyImmediate(gameObject);
-            LevelManager.instance.currentBoss.Hit();
+            // 피해는 전투 판정에서 예약한다. 이 프리팹을 별도로 재생해도 다시 차감하지 않는다.
+            Destroy(gameObject);
         }
     }
 }

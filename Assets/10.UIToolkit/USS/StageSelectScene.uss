@@ -1,4 +1,129 @@
-:root {
-    -unity-font-definition: resource("TextCore Assets/Paperlogy SDF");
-    font-size: 20px;
+.stage-header, .stage-footer {
+    position: absolute;
+    left: 0;
+    right: 0;
+    align-items: center;
+    color: white;
 }
+
+.stage-header {
+    top: 12px;
+}
+
+.world-tabs, .stage-steps, .stage-footer {
+    flex-direction: row;
+    justify-content: center;
+}
+
+.world-tabs Button {
+    height: 55px;
+    min-width: 175px;
+    font-size: 22px;
+    margin: 0 4px 5px 4px;
+}
+
+.track-name {
+    font-size: 43px;
+    -unity-font-style: bold;
+    -unity-font-definition: resource("TextCore Assets/Paperlogy-9Black SDF");
+    color: #fff4c1;
+    text-shadow: 2px 3px 1px #121523;
+    -unity-text-outline-color: #121523;
+    -unity-text-outline-width: 2px;
+}
+
+.track-story {
+    margin-top: 4px;
+    font-size: 21px;
+    color: #fffdf1;
+    -unity-font-style: bold;
+    -unity-text-align: middle-center;
+    text-shadow: 1px 2px 2px #141b30;
+    -unity-text-outline-width: 1.25px;
+    -unity-text-outline-color: #141b30;
+}
+
+.track-meta {
+    padding: 11px 34px;
+    font-size: 20px;
+    color: #fff9e9;
+    background-image: resource("BeatArt/UI/Brush");
+    -unity-background-scale-mode: stretch-to-fill;
+}
+
+.stage-footer {
+    bottom: 0;
+    background-color: rgba(12, 22, 28, .80);
+    padding: 4px 0;
+}
+
+.stage-steps Button {
+    width: 69px;
+    height: 57px;
+    margin: 0 2px;
+    padding: 0 0 4px 0;
+    font-size: 21px;
+    background-image: resource("BeatArt/UI/Page");
+}
+.stage-steps Button.active { background-image: resource("BeatArt/UI/Stamp"); }
+
+.track-best {
+    font-size: 19px;
+    color: #fff8e1;
+    position: absolute;
+    right: 24px;
+}
+
+#StageEnterBtn {
+    align-self: center;
+    width: 266px;
+    height: 76px;
+    margin: 38px 0 0 0;
+    font-size: 29px;
+    rotate: -1deg;
+}
+
+#StageNameLabel, #BossNameLabel {
+    color: #fffaf0;
+    -unity-font-style: bold;
+    -unity-text-align: middle-center;
+    font-size: 20px;
+    text-shadow: 1px 2px 1px #10192d;
+    -unity-text-outline-color: #151526;
+    -unity-text-outline-width: 1.2px;
+}
+
+#BossNameLabel {
+    font-size: 24px;
+    background-image: resource("BeatArt/UI/Brush");
+    -unity-background-scale-mode: stretch-to-fill;
+    padding: 10px 25px;
+    -unity-text-outline-width: 0;
+    text-shadow: 0 0 0 transparent;
+}
+
+.track-music {
+    position: absolute;
+    left: 20px;
+    width: 29%;
+    align-items: center;
+    flex-direction: row;
+}
+
+#MusicNameLabel {
+    color: #fff8e1;
+    font-size: 17px;
+    flex-shrink: 1;
+    margin: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.tall .stage-header { scale: 1.12 1.12; transform-origin: center top; }
+.portrait .stage-header { scale: 1.42 1.42; }
+.tall .stage-steps Button { width: 80px; height: 69px; font-size: 26px; }
+.portrait .stage-steps Button { width: 104px; height: 90px; font-size: 32px; }
+.portrait #MusicNameLabel { font-size: 21px; white-space: normal; }
+.portrait .track-best { font-size: 23px; }
+.portrait .track-story { max-width: 690px; white-space: normal; }

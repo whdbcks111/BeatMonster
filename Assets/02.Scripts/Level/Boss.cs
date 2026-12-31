@@ -1,8 +1,6 @@
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using _02.Scripts.Level.Note;
-using _02.Scripts.Manager;
 using UnityEngine;
 
 namespace _02.Scripts.Level
@@ -16,6 +14,15 @@ namespace _02.Scripts.Level
         public string bossName;
         public Sprite displaySprite;
         public Sprite deadSprite;
+        [Header("공격 동작과 전용 탄")]
+        public Sprite windupSprite;
+        public Sprite strikeSprite;
+        public Sprite weaponSprite;
+        [Range(90, 190)] public float height = 140;
+        [SerializeField, Range(.75f, 1.6f), Tooltip("쓰러진 그림의 여백을 감안해 가로와 세로를 같은 비율로 조절합니다.")]
+        private float _defeatScale = 1;
+        public float DefeatScale => _defeatScale;
+        public bool hovering;
         [NonSerialized] public float hp, maxHp;
         public readonly Dictionary<string, NoteObject> noteMap = new();
         
@@ -28,6 +35,11 @@ namespace _02.Scripts.Level
         private float _hitBloomTimer = 0f;
 
         private Sprite _originalSprite;
+        public Sprite CutSprite => Shot("Attack");
+        public Sprite GuardSprite => Shot("Defend");
+
+        private Sprite Shot(string action) => noteMap.TryGetValue(action, out var item) && item && item.spriteRenderer
+            ? item.spriteRenderer.sprite : null;
         
 
         private void OnDrawGizmos()
@@ -41,10 +53,9 @@ namespace _02.Scripts.Level
             Gizmos.DrawSphere(bodyCenter.position, 0.1f);
         }
 
-        public void InitHp(float v)
+        public void ResetHealth(float maximum)
         {
-            hp = v;
-            maxHp = v;
+            hp = maxHp = maximum;
         }
 
         private void Awake()
@@ -56,6 +67,7 @@ namespace _02.Scripts.Level
 
         private void Update()
         {
+            if (!_spriteRenderer.enabled) return;
             if (_hitBloomTimer > 0f)
             {
                 _hitBloomTimer -= Time.deltaTime / HitBloomTime;
@@ -67,18 +79,17 @@ namespace _02.Scripts.Level
 
         public void InitNoteMap()
         {
+            noteMap.Clear();
             foreach (var noteObject in notes)
             {
                 noteMap[noteObject.noteType] = noteObject;
             }
         }
 
-        public void Hit()
+        public void ApplyCounterHit()
         {
-            hp--;
-            if (LevelManager.instance.noteObjects.All(no => no.wasHit) &&
-                LevelManager.instance.player.currentSkillBallCount <= 0) hp = 0;
-            else hp = Mathf.Max(1, hp);
+            // 성공한 탄이 전부 돌아와도 남은 한 칸은 마지막 돌진이 깎는다.
+            hp = Mathf.Max(1, hp - 1);
             
             _hitBloomTimer = 1f;
         }

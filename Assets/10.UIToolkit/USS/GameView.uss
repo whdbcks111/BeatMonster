@@ -1,59 +1,187 @@
-:root {
-    -unity-font-definition: resource("TextCore Assets/Paperlogy SDF");
-}
-
-.judgement.appear {
-    color: rgb(255, 255, 255);
-    transition-duration: 0s;
-    opacity: 1;
-    transition-property: all;
-}
-
 .judgement {
-    bottom: 50px;
+    bottom: 32px;
     position: absolute;
     align-self: center;
     -unity-font-definition: resource("TextCore Assets/Paperlogy-9Black SDF");
     -unity-font-style: bold;
-    font-size: 30px;
-    color: rgb(255, 255, 255);
+    font-size: 34px;
+    color: white;
+    -unity-text-outline-color: #181626;
+    -unity-text-outline-width: 1.6px;
+    text-shadow: 2px 3px 1px #181626;
     opacity: 0;
-    transition-duration: 0.5s;
-    transition-property: opacity;
+    translate: 0 -9px;
+    transition-property: opacity, translate;
+    transition-duration: .20s;
 }
+
+.judgement.appear {
+    opacity: 1;
+    translate: 0 0;
+    transition-duration: 0s;
+}
+.still .judgement { translate: 0 0; transition-duration: 0s; }
 
 .window {
     flex-grow: 0;
-    width: 700px;
+    width: 724px;
     position: absolute;
-    height: 500px;
+    height: 580px;
     flex-shrink: 0;
-    top: -50%;
-    left: auto;
-    right: auto;
-    bottom: auto;
+    top: -60%;
     align-self: center;
-    translate: 0% -50%;
-    border-top-width: 3px;
-    border-right-width: 3px;
-    border-bottom-width: 3px;
-    border-left-width: 3px;
-    border-left-color: rgb(0, 0, 0);
-    border-right-color: rgb(0, 0, 0);
-    border-top-color: rgb(0, 0, 0);
-    border-bottom-color: rgb(0, 0, 0);
-    border-top-left-radius: 15px;
-    border-top-right-radius: 15px;
-    border-bottom-right-radius: 15px;
-    border-bottom-left-radius: 15px;
-    background-color: rgba(53, 53, 53, 0.78);
-    padding-top: 10px;
-    padding-right: 10px;
-    padding-bottom: 10px;
-    padding-left: 10px;
+    translate: 0 -50%;
+    padding: 34px 42px 39px 42px;
     transition-property: top;
-    transition-duration: 0.8s;
-    transition-timing-function: ease-out-elastic;
+    transition-duration: .22s;
+    transition-timing-function: ease-out-cubic;
+}
+
+.window.appear { top: 50%; }
+
+#Backdrop {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    background-color: rgba(11, 16, 33, .27);
+    display: none;
+}
+
+.paused #Backdrop, .result #Backdrop { display: flex; }
+.paused #Pause, .paused #BossBarContainer, .paused #Combo, .paused #PrepareCountdownLabel,
+.result #PlayerHearts, .result #ReviveMessage, .result #Pause, .result #Combo, .result #BossBarContainer {
+    visibility: hidden;
+}
+
+/* 다른 레벨을 열 때 이전 결과창이 게임을 가로지르지 않는다. */
+#ClearWindow { transition-duration: 0s; visibility: hidden; }
+#ClearWindow.appear { transition-duration: .22s; visibility: visible; }
+.still #ClearWindow.appear { transition-duration: 0s; }
+
+#PauseWindow {
+    width: 678px;
+    height: 528px;
+    padding: 40px 60px 48px 60px;
+    align-items: center;
+    justify-content: center;
+}
+
+#PauseTitle {
+    font-size: 35px;
+    -unity-font-style: bold;
+    -unity-font-definition: resource("TextCore Assets/Paperlogy SDF");
+    margin: 0 0 10px 0;
+}
+
+.pause-row, .pause-volume, .pause-track {
+    width: 100%;
+    flex-direction: row;
+    flex-shrink: 0;
+    align-items: center;
+}
+
+.pause-track {
+    justify-content: space-between;
+    margin-bottom: 9px;
+    padding: 0 9px 9px 9px;
+    border-bottom-width: 2px;
+    border-bottom-color: #cfad79;
+}
+
+.pause-track Label {
+    font-size: 18px;
+    color: #4d443d;
+}
+
+#LevelNameLabel {
+    flex-shrink: 1;
+    text-overflow: ellipsis;
+    overflow: hidden;
+    white-space: nowrap;
+    margin-right: 16px;
+}
+
+#PauseWindowCurTimeLabel { flex-shrink: 0; }
+.pause-volume {
+    height: 53px;
+    padding: 0 8px;
+}
+
+.pause-volume Label {
+    width: 160px;
+    font-size: 21px;
+    -unity-font-style: bold;
+}
+
+.pause-volume SliderInt {
+    flex-grow: 1;
+    height: 42px;
+}
+
+.pause-row Button {
+    flex-grow: 1;
+    flex-basis: 0;
+    margin: 6px 3px 0 3px;
+    height: 58px;
+    font-size: 22px;
+}
+
+.window .button { font-size: 22px; }
+#ResultTitle {
+    rotate: -4deg;
+    -unity-font-style: bold;
+    -unity-font-definition: resource("TextCore Assets/Paperlogy-9Black SDF");
+    font-size: 62px;
+    color: #d62b36;
+    -unity-text-outline-color: #48172b;
+    -unity-text-outline-width: 1.4px;
+    text-shadow: 2px 3px 0 #ffbb59;
+    margin-bottom: 7px;
+}
+#ResultTitle.retry {
+    color: #285da6;
+    -unity-text-outline-color: #152044;
+    text-shadow: 2px 3px 0 #a2c6e8;
+}
+#ResultHits {
+    color: var(--pen);
+    -unity-font-style: bold;
+    font-size: 22px;
+    margin-bottom: 6px;
+}
+
+#StarContainer Image {
+    transition-property: scale;
+    transition-duration: .19s;
+    transition-timing-function: ease-out-cubic;
+}
+
+#StarContainer Image.stamp {
+    scale: 1.32 1.32;
+    transition-duration: 0s;
+}
+
+#BossNameLabel, .battle-combo, .checkpoint-label, #PrepareCountdownLabel {
+    -unity-text-outline-color: #121523;
+    -unity-text-outline-width: 1.2px;
+    text-shadow: 1px 2px 1px #121523;
+}
+
+#BossBarOutline {
+    width: 58%;
+    height: 22px;
+    background-image: resource("BeatArt/UI/Health");
+    -unity-background-scale-mode: stretch-to-fill;
+    flex-shrink: 0;
+}
+
+#BossBarFill {
+    overflow: hidden;
+    flex-grow: 1;
+    margin: 5px 1.9% 6px 1.9%;
+    border-radius: 3px;
 }
 
 .checkpoint-label {
@@ -61,48 +189,170 @@
     font-size: 25px;
     position: absolute;
     align-self: center;
-    color: rgb(255, 255, 255);
+    color: white;
     -unity-font-style: bold;
     opacity: 0;
     transition-property: opacity;
     transition-duration: 1s;
 }
 
-.checkpoint-label.appear {
+.checkpoint-label.appear, .checkpoint-outline.appear {
     opacity: 1;
-    transition-property: opacity;
     transition-duration: 0s;
 }
 
 .checkpoint-outline {
     flex-grow: 1;
-    border-top-color: rgb(255, 255, 255);
-    border-top-width: 10px;
-    border-right-width: 10px;
-    border-bottom-width: 10px;
-    border-left-width: 10px;
+    border-color: white;
+    border-width: 10px;
     position: absolute;
     top: 0;
     left: 0;
     bottom: 0;
     right: 0;
-    border-left-color: rgb(255, 255, 255);
-    border-right-color: rgb(255, 255, 255);
-    border-bottom-color: rgb(255, 255, 255);
     opacity: 0;
     transition-property: opacity;
-    transition-duration: 0.3s;
+    transition-duration: .3s;
 }
 
-.checkpoint-outline.appear {
-    opacity: 1;
-    transition-duration: 0s;
-    transition-property: opacity;
+.battle-combo, .battle-pause, .combat-help {
+    position: absolute;
+    color: #fffcf1;
+    -unity-text-align: middle-center;
+    -unity-font-style: bold;
 }
 
-.window.appear {
-    top: 50%;
-    transition-timing-function: ease-out-elastic;
+#PlayerHearts {
+    position: absolute;
+    translate: -100% -100%;
+    top: 0;
+    left: 0;
+    flex-direction: row;
+    display: none;
 }
+
+.heart {
+    width: 32px;
+    height: 31px;
+    margin: 0 1px;
+    background-image: resource("BeatArt/UI/Heart");
+    -unity-background-scale-mode: scale-to-fit;
+}
+
+#HeartLeft { rotate: -6deg; }
+#HeartMiddle { margin-top: 2px; }
+#HeartRight { rotate: 5deg; }
+.heart.empty { background-image: resource("BeatArt/UI/HeartEmpty"); }
+#ReviveMessage { transition-duration: .52s; }
+#ReviveMessage.appear { transition-duration: 0s; }
+.still #ReviveMessage { transition-duration: 0s; }
+
+.battle-combo {
+    align-self: center;
+    top: 81px;
+    font-size: 22px;
+}
+
+.battle-pause {
+    top: 12px;
+    right: 20px;
+    width: 61px;
+    height: 56px;
+    color: var(--ink);
+    background-image: resource("BeatArt/UI/Page");
+    font-size: 24px;
+    padding: 0 0 4px 0;
+}
+
+.combat-help {
+    display: none;
+    align-self: center;
+    bottom: 7%;
+    max-width: 78%;
+    white-space: normal;
+    padding: 19px 42px 21px 42px;
+    background-image: resource("BeatArt/UI/Brush");
+    -unity-background-scale-mode: stretch-to-fill;
+    font-size: 24px;
+}
+
+#TutorialKeys {
+    display: none;
+    position: absolute;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    right: 0;
+}
+
+.lesson-mark {
+    position: absolute;
+    top: 0;
+    left: 0;
+    align-items: center;
+}
+
+.lesson-action { width: 37px; height: 37px; margin-top: 2px; }
+.lesson-key {
+    min-width: 44px;
+    height: 46px;
+    margin: 0;
+    padding: 0 6px 2px 6px;
+    border-radius: 9px;
+    border-width: 3px;
+    border-bottom-width: 6px;
+    border-color: var(--ink);
+    -unity-font-style: bold;
+    -unity-text-align: middle-center;
+    color: var(--ink);
+    font-size: 27px;
+    rotate: -4deg;
+}
+.lesson-bands {
+    display: none;
+    position: absolute;
+    left: 50%;
+    translate: -50% 0;
+    bottom: 0;
+    height: 37px;
+    width: 62px;
+    align-items: center;
+    justify-content: center;
+}
+.lesson-band {
+    width: 100%;
+    height: 9px;
+    border-width: 2px;
+    border-radius: 5px;
+    border-color: var(--ink);
+    background-color: #bf97ff;
+}
+.lesson-band.short { width: 80%; margin-top: 1px; }
+.lesson-hold {
+    display: none;
+    position: absolute;
+    top: 0;
+    left: 100%;
+    height: 46px;
+    margin-left: 6px;
+    font-size: 26px;
+    -unity-font-style: bold;
+    -unity-text-align: middle-left;
+    -unity-text-outline-width: 1.2px;
+    -unity-text-outline-color: #141728;
+    text-shadow: 1px 2px 1px #121523;
+    color: white;
+    white-space: nowrap;
+}
+.lesson-mark.sustain .lesson-hold, .lesson-mark.sustain .lesson-bands { display: flex; }
+.lesson-mark.following .lesson-key { min-width: 38px; height: 40px; font-size: 23px; }
+.lesson-mark.following .lesson-action { width: 30px; height: 30px; }
+
+.tall #PauseWindow { width: 700px; }
+.portrait .battle-pause { width: 94px; height: 86px; font-size: 34px; }
+.portrait .judgement { font-size: 45px; bottom: 10%; }
+.portrait .combat-help { font-size: 31px; }
+.portrait .battle-combo { font-size: 29px; top: 94px; }
+.portrait .heart { width: 38px; height: 36px; }
 
 

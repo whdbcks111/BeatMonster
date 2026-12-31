@@ -320,10 +320,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e5e21d6534dc4424a8d102fc5c5deb9f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::_02.Scripts.Manager.StageSelectSceneManager
-  worlds:
-  - {fileID: 11400000, guid: c4b3e02a898c2a6428ba4bef84bdcbff, type: 2}
+  worlds: []
   loadingScreenGUI: {fileID: 1224707816}
   playerDummyTransform: {fileID: 178691269}
+  sky: {fileID: 1762796397}
+  ground: {fileID: 1304472522}
   stageSelectGUIPrefab: {fileID: 8906427760683696372, guid: d25e0a12dac8ca841b7982459b1f05f2, type: 3}
   bgmSource: {fileID: 1357562303}
   stageSelectSceneUIDoc: {fileID: 1719211552}
@@ -581,6 +582,11 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 1063ef2f38ae574449efc564594ac328, type: 3}
+--- !u!212 &1304472522 stripped
+SpriteRenderer:
+  m_CorrespondingSourceObject: {fileID: 1075433536144383491, guid: 1063ef2f38ae574449efc564594ac328, type: 3}
+  m_PrefabInstance: {fileID: 1304472521}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1357562301
 GameObject:
   m_ObjectHideFlags: 0
@@ -626,7 +632,7 @@ AudioSource:
   m_audioClip: {fileID: 0}
   m_Resource: {fileID: 8300000, guid: 755c304f5c21d1348b1fea96635f8add, type: 3}
   m_PlayOnAwake: 0
-  m_Volume: 1
+  m_Volume: 0.58
   m_Pitch: 1
   Loop: 1
   Mute: 0
@@ -826,6 +832,11 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: d382b5641e0da0e4e957a960a197e45b, type: 3}
+--- !u!212 &1762796397 stripped
+SpriteRenderer:
+  m_CorrespondingSourceObject: {fileID: 5675061962231144692, guid: d382b5641e0da0e4e957a960a197e45b, type: 3}
+  m_PrefabInstance: {fileID: 1762796396}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &2024164472
 GameObject:
   m_ObjectHideFlags: 0
@@ -905,6 +916,19 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1001 &1756875078
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications: []
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 51ca502864aabaf449d23f4c28f3c925, type: 3}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
@@ -916,3 +940,4 @@ SceneRoots:
   - {fileID: 1719211553}
   - {fileID: 658294464}
   - {fileID: 2024164475}
+  - {fileID: 1756875078}

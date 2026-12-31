@@ -1,10 +1,9 @@
-using System;
 using _02.Scripts.UI;
 using _02.Scripts.Utils;
+using _02.Scripts.Settings;
 using Cysharp.Threading.Tasks;
 using UnityEngine;
 using UnityEngine.SceneManagement;
-using UnityEngine.Serialization;
 using UnityEngine.UIElements;
 
 namespace _02.Scripts.Manager
@@ -20,7 +19,7 @@ namespace _02.Scripts.Manager
 
         private Vector3 _originalPlayerScale;
 
-        private float currentBeat => (float)((AudioSettings.dspTime - _startDspTime) / 60f * bgmBpm);
+        private float currentBeat => (float)((AudioSettings.dspTime - _startDspTime - GameSettings.settings.OutputDelay) / 60f * bgmBpm);
         private double _startDspTime;
         
         private void Start()
@@ -32,20 +31,22 @@ namespace _02.Scripts.Manager
 
         private void Update()
         {
-            var scale = Mathf.Pow(1 - ExtraMath.PositiveMod(currentBeat + offset, 1f), 2f);
+            var scale = GameSettings.settings.reduceMotion || _startDspTime <= 0 ? 0 :
+                ExtraMath.BeatPulse(currentBeat + offset);
 
-            playerDummy.transform.localScale = _originalPlayerScale + Vector3.up * Mathf.Lerp(0f, 0.2f, scale);
-            gui.logo.style.scale = new StyleScale(Vector2.one * Mathf.Lerp(1f, 1.05f, scale));
-            gui.buttonContainer.style.scale = new StyleScale(Vector2.one * Mathf.Lerp(1f, 1.05f, scale));
+            playerDummy.transform.localScale = _originalPlayerScale + new Vector3(-.025f, .085f, 0) * scale;
+            gui.logo.style.scale = new StyleScale(Vector2.one * Mathf.Lerp(1f, 1.016f, scale));
         }
 
         private async UniTask StartTask()
         {
             var startTime = Time.unscaledTime;
-            await UniTask.WaitUntil(() => Time.deltaTime < 0.1f || Time.unscaledTime - startTime > 5f);
-            await UniTask.Yield();
+            await UniTask.WaitUntil(() => Time.deltaTime < 0.1f || Time.unscaledTime - startTime > 5f,
+                cancellationToken: destroyCancellationToken);
+            await UniTask.Yield(destroyCancellationToken);
             await loadingScreenGUI.HideLoadingPanelAsync();
             gui.AppearTitleUI();
+            _startDspTime = AudioSettings.dspTime + .5;
             bgmSource.PlayDelayed(0.5f);
         }
     }

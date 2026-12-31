@@ -5,7 +5,7 @@ namespace _02.Scripts.Utils
 {
     public static class AudioTypeFinder
     {
-        public static readonly string[] avaliableExtensions = {
+        public static readonly string[] AvailableExtensions = {
             "mp3", "aac", "m4a", "ogg", "wav", "aiff", "aif", "mod", "it", "s3m", "xm"
         };
         
@@ -15,7 +15,7 @@ namespace _02.Scripts.Utils
 
             if (string.IsNullOrEmpty(extension)) return AudioType.UNKNOWN;
 
-            return extension.Replace(".", string.Empty) switch
+            return extension.TrimStart('.').ToLowerInvariant() switch
             {
                 "mp3" or "aac" or "m4a" => AudioType.MPEG,
                 "ogg" => AudioType.OGGVORBIS,
