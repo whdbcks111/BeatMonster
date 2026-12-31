@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BeatMonster 전투 동작 러프</title>
+<style>
+:root{color-scheme:dark;--mint:#85efce;--muted:#b2c0d0;--line:#354152;--ink:#eff2f6;--surface:#1b2531}
+*{box-sizing:border-box}body{margin:0;background:#101721;color:var(--ink);font:15px/1.58 "Malgun Gothic",sans-serif;word-break:keep-all}
+main{max-width:1190px;margin:auto;padding:22px 28px 40px}h1,h2,p{margin:0}h1{font-size:24px}h2{font-size:26px;letter-spacing:-1px}
+header,.line,.row,nav{display:flex;align-items:center;gap:9px;flex-wrap:wrap}header,.line{justify-content:space-between}
+header{margin-bottom:14px}small,.sub{font-size:13px;color:var(--muted)}.brand{font:bold 12px system-ui;letter-spacing:2px;color:var(--mint)}
+button,.action,a,select{color:var(--ink);font:inherit;cursor:pointer}a{text-underline-offset:4px}
+button,.action,select{display:inline-block;border-radius:7px;background:#223043;border:1px solid var(--line);padding:7px 13px;text-align:center;text-decoration:none}
+button:hover,.action:hover,select:hover{border-color:var(--mint)}:focus-visible{outline:3px solid #fbc571;outline-offset:3px}
+nav{gap:4px;margin:14px 0}nav button{flex:1 0 auto;background:transparent;color:var(--muted);border-color:transparent}
+button[aria-pressed=true],.primary{color:#0f1f29;background:var(--mint);border-color:var(--mint);font-weight:bold}
+.workspace{display:grid;grid-template-columns:minmax(0,1.85fr) minmax(296px,1fr);gap:20px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:22px;display:flex;flex-direction:column;gap:14px}
+.panel>p{min-height:3.2em}.item{padding-top:12px;border-top:1px solid var(--line)}
+.stage{position:relative;aspect-ratio:6/5;max-height:510px;margin:auto;overflow:hidden;isolation:isolate;width:100%;border-radius:11px;
+ background:linear-gradient(#e5eef6,#f9f1df)}
+.stage.dark{background:linear-gradient(#535b7a,#8c99aa)}.stage.grid{background:repeating-conic-gradient(#dae1e7 0 25%,#f2f6f8 0 50%) 0/28px 28px}
+#sheet{position:absolute;inset:0;margin:auto;max-width:100%;height:100%;aspect-ratio:6/5}
+#sheet img{position:absolute;width:100%;height:100%;inset:0;user-select:none}#prev,#next{opacity:.19}
+#original{opacity:.4}#axes{position:absolute;inset:0}
+#axes span{position:absolute;left:0;right:0;border-top:1px dashed #556a7c}
+#axes .floor{top:92.5%}#axes .blade{top:63.125%;border-color:#c9701b}
+#axes .tip{left:70.3125%;height:100%;width:1px;border:0;border-left:1px dashed #c9701b}
+#axes b{position:absolute;top:63.125%;left:70.3125%;width:12px;height:12px;border:2px solid #c9701b;border-radius:50%;transform:translate(-50%,-50%)}
+#count{position:absolute;top:13px;left:15px;border-radius:6px;padding:6px 10px;background:#182538ea;color:#fff;font:600 13px monospace}
+#suffix{position:absolute;right:13px;bottom:13px;color:#203952;font-size:12px}
+#bar{margin-top:13px;flex-wrap:nowrap}#bar button{min-width:48px}#bar input{flex:1;min-width:44px}
+input{accent-color:#42c8a1}label{cursor:pointer}input[type=checkbox]{vertical-align:middle;width:18px;height:18px;margin:0 8px 3px 0}
+input[type=number]{width:74px;padding:6px;border:1px solid #465269;border-radius:6px;color:var(--ink);background:#131e2c;font:inherit}
+#seconds,#name{color:var(--mint);font:600 13px monospace}#info{flex:1}
+#actions>*{flex:auto}#actions{margin-top:5px}.list{display:grid;gap:7px;grid-template-columns:repeat(8,1fr);margin-top:19px}
+.list button{padding:6px;min-width:0;position:relative;overflow:hidden}.list img{display:block;width:100%;border-radius:4px;background:#e0e8ec}
+.list span{font:600 12px monospace}.list .local span{color:#e9aa68}.list .local[aria-pressed=true] span{color:#573905}
+details{margin-top:16px;background:#1b2531;padding:14px 18px;border-radius:9px}summary{cursor:pointer}
+code{word-break:break-all;font-size:13px;color:var(--mint)}#importStatus{color:#f8cc82;padding-top:5px}.foot{margin-top:16px}
+[hidden]{display:none!important}
+@media(max-width:860px){.workspace{grid-template-columns:minmax(0,1fr)}#bar input{width:40px}#bar button{min-width:38px;padding:7px 8px}#index{font-size:13px}.panel{min-width:0}.panel{padding:16px;gap:10px}.panel>p{min-height:auto}.list{margin-top:14px}
+main{padding:14px}nav{gap:6px;display:grid;grid-template-columns:repeat(4,1fr)}nav button{padding:7px 2px;font-size:14px}h2{font-size:22px}
+.stage{max-height:430px}#bar{gap:5px}.list{grid-template-columns:repeat(4,1fr)}#suffix{font-size:11px}}
+</style>
+</head>
+<body>
+<main>
+<header><div><div class="brand">BEAT / MONSTER</div><h1>전투 동작 러프</h1></div><a href="rhythm-lab.html">여덟 마디 비교로 이동</a></header>
+<nav aria-label="동작 선택" id="modes"></nav>
+<div class="workspace">
+<section>
+<div class="stage" id="stage">
+<div id="sheet"><img id="prev" alt=""><img id="next" alt=""><img id="original" alt=""><img id="pose" alt="현재 러프">
+<div id="axes" hidden><span class="floor"></span><span class="blade"></span><span class="tip"></span><b></b></div></div>
+<span id="count"></span><span id="suffix">768 × 640 px</span>
+</div>
+<div class="row" id="bar">
+<button id="back" aria-label="이전 프레임">←</button><button id="play" class="primary">재생</button><button id="forward" aria-label="다음 프레임">→</button>
+<input id="position" type="range" value="0" min="0" max="5" aria-label="현재 프레임"><span id="index"></span>
+</div>
+</section>
+<aside class="panel">
+<div class="line"><h2 id="title"></h2><span id="name"></span></div>
+<p id="description"></p>
+<div class="line item">
+<label>BPM <input type="number" value="120" min="30" max="300" id="bpm"></label>
+<select id="rate" aria-label="재생 속도"><option value=".125">⅛배속</option><option value=".25" selected>¼배속</option><option value=".5">½배속</option><option value="1">기본 속도</option></select>
+<output id="seconds"></output>
+</div>
+<div class="line"><label><input type="checkbox" id="ghost" checked>앞뒤 프레임</label>
+<label><input type="checkbox" id="guide">칼 접점과 바닥</label></div>
+<div class="line"><label><input type="checkbox" id="under" checked>내 그림 밑에 러프</label>
+<select id="paper" aria-label="배경 선택"><option value="">밝은 바탕</option><option value="dark">어두운 바탕</option><option value="grid">투명 격자</option></select></div>
+<div id="info" class="item">
+<div class="sub">동작마다 PSD 한 개에 프레임별 폴더가 있습니다. 덧그리기 레이어에 그린 뒤 러프를 끄고 같은 이름의 PNG로 내보내세요.</div>
+<div id="actions" class="row"><a class="action primary" id="psd" download>동작 PSD</a><a class="action" id="png" download>한 장 PNG</a></div>
+</div>
+<div class="item">
+<div class="row"><button id="import">내 PNG 겹쳐 보기</button><button id="reset" hidden>원상복구</button></div>
+<input type="file" hidden id="images" multiple accept="image/png">
+<div role="status" class="sub" id="importStatus">선택한 파일은 이 창에서만 열립니다.</div>
+</div>
+</aside></div>
+<div class="list" id="frames" aria-label="프레임 선택"></div>
+<div class="foot sub">스페이스바로 재생하고 방향키로 한 장씩 넘기세요. 기본 속도는 게임 속 동작과 같습니다.</div>
+<details><summary>덧그린 파일을 Unity에 적용하는 방법</summary>
+<p>그림은 왼쪽 위가 원점입니다. 바닥선은 y = 592, 칼 접점은 (540, 404)에 있습니다. 접점은 방어할 때 두 칼이 만나는 위치입니다. 달리거나 칼을 뽑는 동안에는 칼끝이 여기에 고정되지 않습니다.</p>
+<p>이름과 투명 여백을 유지하고 기존 PNG를 백업한 뒤 <code>Assets/Resources/BeatArt/Poses/</code>에 같은 이름으로 교체하세요. <code>.meta</code>는 유지합니다. 그림이 칼날을 제대로 받는지 레벨 에디터에서 ‘갓 아래의 결투’ 80박을 느리게 돌려 확인하세요.</p>
+</details>
+</main>
+<script src="rough-motion.js"></script><script src="pose-guide.js"></script>
+</body>
+</html>

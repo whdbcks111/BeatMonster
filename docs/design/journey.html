@@ -1,0 +1,478 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>보스 기술 도감 | BeatMonster</title>
+<style>
+@font-face{font-family:Paper;src:url("../../Assets/Plugins/TextMesh%20Pro/Fonts/Paperlogy-5Medium.ttf")}
+@font-face{font-family:Paper;src:url("../../Assets/Plugins/TextMesh%20Pro/Fonts/Paperlogy-8ExtraBold.ttf");font-weight:700}
+*{box-sizing:border-box}
+:root{--ink:#231d2c;--paper:#fff5da;--gold:#ffc548;--night:#262235;--blue:#83dcf6}
+body{margin:0;background:var(--night);color:var(--paper);font:16px/1.55 Paper,"Malgun Gothic",sans-serif;word-break:keep-all}
+button,a,input{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
+button{background:transparent;cursor:pointer;border:0}
+button:hover,a:hover{color:#ffe9a7}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.wrap{width:min(1280px,94%);margin:0 auto}
+header, .bar, .actions, .bosslist, .meta, .title, .ruler{display:flex;align-items:center}
+header{padding:23px 0 16px;gap:24px;justify-content:space-between}
+h1,h2,h3,p{margin:0}
+h1{font-size:27px;display:flex;align-items:center;gap:16px;line-height:1.15}
+h1 span{color:var(--gold);font-size:16px;transform:rotate(-3deg);display:inline-block}
+a{font-size:14px;text-underline-offset:4px}
+nav{display:grid;grid-template-columns:repeat(4, minmax(0,1fr));border-bottom:3px solid #15131c;gap:8px}
+nav button{background:#3a344a;padding:9px;border-radius:7px 7px 0 0;font-weight:700}
+nav button[aria-pressed=true],.actions .play{background:var(--gold);color:var(--ink)}
+nav small{opacity:.86;margin-right:10px}
+.bosslist{gap:8px;margin:8px 0 18px}
+.bosslist button{display:flex;align-items:center;justify-content:center;gap:10px;border:1px solid #514958;border-radius:6px;color:#e2dbe4;flex:1;height:72px;min-width:0;line-height:1.45}
+.bosslist img{width:73px;height:66px;object-fit:contain;filter:drop-shadow(0 2px 2px #130e1c)}
+.bosslist button[aria-pressed=true]{background:#433542;border-color:var(--gold);color:var(--gold);box-shadow:inset 0 -3px var(--gold)}
+.bosslist button:hover{background:#3e3342}
+.bosslist button[aria-pressed=true] img{transform:translateY(-2px) rotate(-4deg)}
+.bosslist b{font-size:16px;text-align:left}
+.bosslist small{display:block;font-weight:400;font-size:12px;opacity:.83}
+main{display:grid;grid-template-columns:minmax(0,1fr) clamp(306px,26vw,356px);gap:18px;align-items:start}
+.screen{min-width:0;overflow:hidden;border-radius:7px;border:2px solid #16131f;background:#181623;box-shadow:0 4px 0 #14111f}
+video{display:block;width:100%;aspect-ratio:16/9;background:#14111b;object-fit:contain;cursor:pointer}
+.bar{gap:14px;padding:10px 16px 0}
+.bar small{color:#bdb7cf;font:13px ui-monospace,monospace;white-space:nowrap}
+input[type=range]{margin:0;min-width:0;width:100%;cursor:pointer;accent-color:var(--gold)}
+.actions{padding:7px 13px 14px;gap:7px}
+.actions button{font-size:14px;padding:6px 12px;border-radius:4px}
+.actions button[aria-pressed=true]{color:var(--gold);background:#413343}
+.actions .play{font-weight:700;min-width:78px}
+#slower{margin-left:auto}
+.actions button:hover{box-shadow:inset 0 0 0 1px #ffeeae}
+aside{position:relative;background:var(--paper);border:3px solid var(--ink);color:var(--ink);border-radius:9px 5px 11px 7px;box-shadow:0 4px #14111f;padding:22px 23px}
+aside:before,aside:after{content:"";position:absolute;width:27px;height:8px;background:repeating-linear-gradient(122deg, transparent 0 4px,#af8252 4px 6px)}
+aside:before{right:14px;top:13px}
+aside:after{left:11px;bottom:10px}
+.eyebrow{font-size:14px;color:#83532c;font-weight:bold}
+h2{font-size:clamp(21px,2vw,25px);line-height:1.4;margin:5px 0 6px}
+#story{font-size:14px;color:#514642;min-height:46px}
+.title{gap:11px;border-top:2px solid #c0a477;margin-top:16px;padding:14px 0 9px}
+.title img{width:52px;height:50px;object-fit:contain}
+h3{font-size:21px;line-height:1.33}
+#tip{font-size:15px;line-height:1.75}
+.go{display:block;width:100%;font-size:14px;font-weight:700;border:2px solid var(--ink);border-radius:5px 3px 7px 4px;background:var(--gold);box-shadow:1px 2px #211828;margin:16px 0;padding:8px}
+.go:hover{color:var(--ink);background:#ffd969}
+.meta{justify-content:space-between;border-top:1px dashed #ba9a71;gap:5px;padding:12px 0 7px;font-size:14px}
+#song{color:#644e3f;font-size:13px;overflow-wrap:anywhere}
+.sheet{padding:16px 0 0}
+.ruler{gap:12px;flex-wrap:wrap;margin-bottom:8px;font-size:13px}
+.ruler b{color:var(--gold)}
+.ruler .guard{color:var(--blue)}
+.ruler .hold{color:#e9c8ff}
+#keys{display:flex;gap:4px;flex-wrap:wrap}
+#keys button{min-width:27px;padding:2px 6px;font-size:15px;font-weight:bold;color:var(--gold);background:#312b3d;border:1px solid #72604b;border-radius:4px;opacity:.87}
+#keys .guard{color:var(--blue);border-color:#4d788c}
+#keys .hold{color:#ead2ff;border-color:#987abc}
+#keys .active,#keys button:hover{color:var(--ink);background:var(--gold);opacity:1}
+#keys .guard.active,#keys .guard:hover{background:var(--blue)}
+#keys .hold.active,#keys .hold:hover{background:#e9caff}
+footer{margin:22px 0 30px;padding-top:13px;border-top:1px solid #534a66;color:#c7bfd4;font-size:13px}
+footer p+p{margin-top:5px}
+footer strong{color:var(--paper)}
+@media(max-width:1050px){
+  main{grid-template-columns:minmax(0,1fr) 265px;gap:12px}
+  aside{padding:18px 16px}
+  .bosslist b{font-size:14px}
+  .bosslist img{width:59px;height:55px}
+  .bosslist button{gap:4px}
+  .actions{gap:2px}
+  .actions button{padding:6px 9px}
+  h3{font-size:18px}
+}
+@media(max-width:810px){
+  main{grid-template-columns:100%}
+  .bosslist button{height:auto;flex-direction:column;padding:4px 0 8px}
+  .bosslist b{text-align:center;font-size:13px}
+  .bosslist small,#story{display:none}
+  header{padding:16px 2px;gap:6px}
+  h1{font-size:22px;gap:5px;flex-direction:column;align-items:start}
+  h1 span{font-size:13px}
+  a{font-size:12px}
+  nav button{font-size:14px;height:44px;padding:4px}
+  .bosslist{margin:6px 0 12px}
+  aside{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px}
+  aside>*{grid-column:1 / -1}
+  .title{grid-row:2 / 4;grid-column:1;padding:6px 0;margin:0;border:0}
+  .title img{width:38px;height:44px}
+  h2{grid-row:1;grid-column:1;font-size:18px;margin:0}
+  .eyebrow{display:none}
+  #focus{grid-row:2;grid-column:2;width:auto;padding:6px 9px;font-size:12px;margin:7px 0}
+  #tip{margin-top:5px;font-size:14px;line-height:1.55}
+  .meta{padding:9px 0 4px;font-size:13px}
+  .sheet{padding:12px 0 3px}
+  .ruler{gap:8px;margin-bottom:6px}
+  footer{margin-top:14px}
+}
+@media(max-width:510px){
+  .bosslist{gap:4px;align-items:stretch}
+  .bosslist img{height:43px}
+  .bosslist b{font-size:12px}
+  .bosslist button{justify-content:start;gap:4px}
+  nav{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+  nav button{border-radius:6px;height:38px}
+  nav small{display:none}
+  nav button{font-size:13px}
+  .bar{padding:5px 9px 0;gap:5px}
+  .bar small{font-size:10px}
+  .actions{padding:5px 5px 7px;justify-content:space-between;flex-wrap:wrap}
+  .actions .play{min-width:54px}
+  .actions button{font-size:12px;padding:6px}
+  #keys button{font-size:13px;min-width:20px;padding:2px 5px}
+  #slower{margin-left:0}
+  .title img{display:none}
+  #focus{max-width:125px;line-height:1.3}
+  .ruler{font-size:12px}
+}
+
+#skills{display:flex;flex-wrap:wrap;gap:5px;margin:14px 0 3px}
+#skills button{padding:4px 8px;border:1px solid #b89f78;border-radius:11px 6px 10px 7px;font-size:13px;color:#543522;font-weight:700}
+#skills button:hover{border-color:#382431}
+#skills button[aria-pressed=true]{background:#34283a;color:#ffdb86;border-color:#34283a}
+#moments{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:10px 0}
+#moments button{color:#382633;background:#fff8e7;border:1px solid #a68b62;border-radius:4px;font-size:13px;line-height:1.45;padding:7px 1px}
+#moments b{display:block;font-size:14px}
+#moments button:hover,#moments button[aria-pressed=true]{background:#ffe29d;border-color:#4a3421}
+#keys button[data-spot=true]{box-shadow:inset 0 -2px #eeead9}
+#hide{font-size:13px;border:1px solid #766879;border-radius:4px;padding:3px 7px;margin-left:auto}
+#hide[aria-pressed=true]{color:var(--gold)}
+#challenge{font-weight:bold;font-size:14px;color:#ffe3ad;padding:5px 0}
+.blind #tip,.blind #keys,.blind #story{display:none}
+.sheet #challenge{display:none}
+.blind .sheet #challenge{display:block}
+#tip{min-height:4em}
+#tip .hits{display:flex;gap:5px;margin:10px 0 3px;flex-wrap:wrap;align-items:center}
+.hits button{color:#743015;background:#ffe4ae;border:1px solid #c18d48;border-radius:5px;line-height:1.15;padding:5px 4px;min-width:40px;font-size:13px}
+.hits button.guard{color:#18476a;background:#d8f0ee;border-color:#659497}
+.hits button.hold{color:#452449;background:#ecd9fa;border-color:#a889bc}
+.hits button:hover{color:#fff;background:var(--ink)}
+.hits small{display:block;font-size:11px;margin-top:4px;font-variant-numeric:tabular-nums}
+#loop{min-width:80px}
+#focus{margin:11px 0}
+@media(min-width:811px){
+  .title{margin-top:11px;padding:10px 0 8px}
+  #skills{margin-top:11px}
+}
+@media(max-width:810px){
+  main{gap:10px}
+  aside{padding:12px 14px 15px}
+  #skills{margin:4px 0;gap:4px}
+  #skills button{font-size:13px;padding:4px 8px}
+  #moments{margin:5px 0 10px}
+  #tip{min-height:auto;margin:7px 0}
+  #focus{margin:3px 0}
+  #loop{min-width:auto}
+  #hide{font-size:12px;margin-left:0}
+  .actions button{min-height:35px}
+  .ruler{gap:6px 10px}
+  #keys button{min-height:30px}
+}
+@media(max-width:380px){
+  .actions{gap:2px}
+  .actions button{padding:5px 3px;font-size:11px}
+  .bosslist b{font-size:11px}
+  nav button{font-size:12px}
+  #focus{font-size:11px;max-width:104px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><h1><span>BeatMonster</span>보스 기술 도감</h1><a href="../../.local/previews/journey.mp4">열여섯 전투 이어 보기</a></header>
+<nav aria-label="지역 선택"></nav>
+<div class="bosslist" id="bosses" role="group" aria-label="보스 선택"></div>
+<main>
+<div>
+<div class="screen">
+<video id="tape" src="../../.local/previews/journey.mp4" playsinline preload="auto" aria-label="게임에서 자동 연주로 녹화한 전투" title="누르면 재생하거나 멈춥니다"></video>
+<div class="bar"><input id="time" type="range" min="0" step="1" value="0" aria-label="이 전투 안에서 이동"><small id="clock"></small></div>
+<div class="actions">
+<button id="play" class="play" aria-keyshortcuts="Space">재생</button>
+<button id="again">처음부터</button>
+<button id="loop" aria-pressed="true">구간 반복</button>
+<button id="slower" aria-pressed="false">0.5배속</button>
+<button id="sound" aria-pressed="false">소리 끄기</button>
+</div></div>
+<section class="sheet" aria-label="영상의 입력 순서">
+<div class="ruler"><strong>입력 순서</strong><b>J 베기</b><b class="guard">F 방어</b><b class="hold">F 유지</b><button id="hide" aria-pressed="false">순서 가리기</button></div>
+<div id="challenge">움직이기 시작한 무기부터 눈으로 따라가 보세요. 몇 번 베고 몇 번 막을까요?</div>
+<div id="keys"></div>
+</section>
+</div>
+<aside aria-live="polite" aria-atomic="true">
+<p class="eyebrow" id="boss"></p>
+<h2 id="stage"></h2>
+<p id="story"></p>
+<div id="skills" role="group" aria-label="기술 고르기"></div>
+<div class="title"><img id="art" alt=""><h3 id="skill"></h3></div>
+<p id="tip"></p>
+<div id="moments" role="group" aria-label="동작별로 멈춰 보기"></div>
+<button id="focus" class="go">기술 다시 보기</button>
+<div class="meta"><b id="types"></b><b id="hits"></b><b id="bpm"></b></div>
+<p id="song"></p>
+</aside>
+</main>
+<footer>
+<p>자동 플레이에서 고른 72장면입니다. 기술을 고르면 준비 동작에서 멈춥니다. 아래쪽의 J와 F를 누르면 그 탄이 검에 닿는 순간으로 이동합니다. 밑줄은 고른 기술의 입력 순서입니다.</p>
+<p><strong>직접 연주하기</strong>　레벨 에디터에서 내장 맵을 열고 자동 연주를 끄세요. 채보 탭에서 ‘맵에서 찾기’를 누르면 같은 구간을 반복할 수 있습니다. 방어 중에 매듭이 오면 F를 누른 채 J로 베세요. 두 키를 처음부터 함께 누르면 한 번 틀린 것으로 셉니다.</p>
+</footer>
+</div>
+<script>
+const stages=[
+{"id":"Sparrow","boss":"사범 호밀","stage":"풍차 마을","story":"왕성의 종이 울렸다. 호밀 사범이 발사대에 깃살 세 발을 건다.","song":"Slay The Evil","total":106,"bpm":140,"beat":21,"types":3,"marked":0,"examples":[{"sp":"Long","title":"방패로 밀기","art":"ShieldDash","tip":"사범이 방패를 세우면 몸을 낮춥니다. 방패의 한가운데가 검에 닿는 순간부터 두 박 동안 버티세요.","beat":21,"keys":"F","beats":[21],"pull":17.625,"fire":18.75,"seed":false,"run":8,"ready":16,"launch":45,"contact":103,"close":182,"last":23,"unlock":154,"back":166,"settle":177,"charge":true},{"sp":"Dart","title":"속공","art":"FlashQuill","tip":"발사대 앞에서 깃살이 살짝 물러납니다. 뒤로 당기는 순간부터 두 박 뒤에 베세요.","beat":93,"keys":"J","beats":[93],"pull":91,"fire":92,"seed":false,"run":197,"ready":222,"launch":247,"contact":273,"close":301},{"sp":"FeatherFan","title":"깃살 펼치기","art":"FanPlume","tip":"깃이 부채처럼 펼쳐진 화살 세 발을 당긴 순서대로 한 박에 한 발씩 베세요.","beat":96,"keys":"JJJ","beats":[96,97,98],"pull":94,"fire":94.125,"seed":false,"run":265,"ready":299,"launch":302,"contact":350,"close":429}],"start":0,"end":443,"notes":[[38,"J",0,18.5,0],[64,"J",0,19.5,0],[103,"F",154,21,23],[180,"J",0,24,0],[247,"J",0,92,0],[273,"J",0,93,0],[350,"J",0,96,0],[376,"J",0,97,0],[402,"J",0,98,0]],"cuts":[[17,24.62],[90,99.6]]},
+{"id":"SlimePrince","boss":"슬라임 왕자 푸딩","stage":"물레방앗간 다리","story":"푸딩 왕자가 다리를 막아섰다. 말랑한 두 주먹이 한껏 부풀어 오른다.","song":"Space Adventure","total":118,"bpm":140,"beat":60,"types":3,"marked":0,"examples":[{"sp":"Long","title":"늘어나는 팔","art":"FistPress","tip":"왕관 아래로 몸이 오므라들고 주먹 하나가 부풉니다. 검에 눌린 주먹이 튕겨 돌아갈 때까지 두 박을 버티세요.","beat":60,"keys":"F","beats":[60],"pull":56.625,"fire":57.75,"seed":false,"run":8,"ready":16,"launch":45,"contact":103,"close":182,"last":62,"unlock":154,"back":166,"settle":177},{"sp":"JellyPunch","title":"늘어나는 주먹","art":"CoilFist","tip":"용수철처럼 늘어난 주먹이 두 번 뻗어 옵니다. 반 박 간격으로 막으세요.","beat":176,"keys":"FF","beats":[176,176.5],"pull":174,"fire":174.5,"seed":false,"run":198,"ready":222,"launch":235,"contact":273,"close":314},{"sp":"SlimeSpring","title":"점액 튀기기","art":"JellyBounce","tip":"작은 방울이 붙은 점액 세 덩이가 한 번씩 튑니다. 낮게 다가올 때 베세요.","beat":178,"keys":"JJJ","beats":[178,179,180],"pull":176,"fire":176.125,"seed":false,"run":239,"ready":273,"launch":277,"contact":325,"close":404}],"start":443,"end":860,"notes":[[0,"F",0,56,0],[25,"F",0,57,0],[103,"F",154,60,62],[222,"F",0,174,0],[248,"F",0,175,0],[273,"F",0,176,0],[286,"F",0,176.5,0],[325,"J",0,178,0],[351,"J",0,179,0],[376,"J",0,180,0]],"cuts":[[56,63.62],[173,181.6]]},
+{"id":"BriarTree","boss":"나무 정령 홍옥","stage":"가시밭이 된 과수원","story":"종소리에 홍옥이 눈을 떴다. 가지가 뒤로 휘면서 단단한 열매 두 알이 흔들린다.","song":"Rush Point","total":122,"bpm":140,"beat":58,"types":3,"marked":0,"examples":[{"sp":"Long","title":"솟구치는 뿌리","art":"Taproot","tip":"흙을 가르며 뿌리가 다가옵니다. 두 박 동안 눌러 뿌리를 가르면 홍옥이 물러서고 숲길이 열립니다.","beat":58,"keys":"F","beats":[58],"pull":55.375,"fire":55.75,"seed":false,"run":1,"ready":10,"launch":19,"contact":77,"close":156,"last":60,"unlock":129,"back":141,"settle":151},{"sp":"SeedSling","title":"휘어지는 가지","art":"Chestnut","tip":"뒤로 휜 가지가 밤송이 두 개를 튕겨 보냅니다. 반 박 간격으로 막으세요.","beat":94,"keys":"FF","beats":[94,94.5],"pull":92,"fire":92.5,"seed":false,"run":171,"ready":195,"launch":208,"contact":247,"close":287},{"sp":"Briar","title":"가시 덩굴","art":"ThornVine","tip":"가시 세 개가 땅에서 자랍니다. 한 박에 하나씩 베세요.","beat":96,"keys":"JJJ","beats":[96,97,98],"pull":94,"fire":94.125,"seed":false,"run":213,"ready":247,"launch":250,"contact":298,"close":377}],"start":860,"end":1251,"notes":[[26,"J",0,56,0],[51,"J",0,57,0],[77,"F",129,58,60],[154,"F",0,61,0],[195,"F",0,92,0],[208,"F",0,92.5,0],[247,"F",0,94,0],[260,"F",0,94.5,0],[298,"J",0,96,0],[324,"J",0,97,0],[350,"J",0,98,0],[375,"F",0,99,0]],"cuts":[[55,61.62],[91,99.6]]},
+{"id":"Toadstool","boss":"검객 표고","stage":"버섯 숲의 결투","story":"포자 사이로 표고의 칼이 번뜩인다. 한 번 밀어내도 금세 다시 덤벼든다.","song":"MonsterVania #1","total":205,"bpm":132,"beat":132,"types":4,"marked":0,"examples":[{"sp":"Long","title":"두 번의 검 겨루기","art":"MushroomLunge","tip":"첫 칼은 두 박 동안 받치고 손을 떼세요. 두 박 뒤에 표고가 다시 뛰어들면 이번에는 네 박을 버티세요.","beat":132,"keys":"FF","beats":[132,136],"pull":128.875,"fire":129.875,"seed":false,"run":15,"ready":23,"launch":51,"contact":109,"close":356,"last":140,"unlock":327,"back":340,"settle":351,"charge":true},{"sp":"SpringCap","title":"뜀버섯","art":"SpringPuff","tip":"버섯에서 노란 포자 세 개가 튀어 오릅니다. 검 높이로 내려올 때 베세요.","beat":236,"keys":"JJJ","beats":[236,237,238],"pull":234,"fire":234.25,"seed":false,"run":371,"ready":398,"launch":405,"contact":453,"close":537},{"sp":"SporePod","title":"포자 터뜨리기","art":"Cap","tip":"빨간 버섯 갓이 터지면 흰 점이 박힌 포자 두 개를 차례로 베세요.","beat":240,"keys":"JJ","beats":[240,241],"pull":238,"fire":239,"seed":true,"run":465,"ready":508,"launch":535,"contact":562,"close":619},{"sp":"DrawBlade","title":"발도","art":"DrawCut","tip":"표고가 칼을 뽑으면 검기를 한 박 간격으로 두 번 막으세요.","beat":242,"keys":"FF","beats":[242,243],"pull":240,"fire":240.375,"seed":false,"run":536,"ready":562,"launch":572,"contact":617,"close":673}],"start":1251,"end":1939,"notes":[[0,"J",0,128,0],[27,"J",0,129,0],[109,"F",163,132,134],[218,"F",327,136,140],[371,"F",0,233,0],[398,"J",0,234,0],[426,"J",0,235,0],[453,"J",0,236,0],[480,"J",0,237,0],[508,"J",0,238,0],[562,"J",0,240,0],[589,"J",0,241,0],[617,"F",0,242,0],[644,"F",0,243,0],[671,"J",0,244,0]],"cuts":[[128,141.62],[233,244.6]]},
+{"id":"RiverSerpent","boss":"이무기 여울","stage":"산기슭 나루터","story":"여울이 나루터 말뚝을 휘감았다. 커다란 물방울 속에 두 줄기 물살이 보인다.","song":"Unknown Planet","total":121,"bpm":140,"beat":58.5,"types":4,"marked":0,"examples":[{"sp":"Long","title":"급류 가르기","art":"Torrent","tip":"여울이 목을 부풀리면 입에서 급류가 뻗어 옵니다. 한 박 반 동안 물살을 가르고 다음 물결을 베세요.","beat":58.5,"keys":"F","beats":[58.5],"pull":56,"fire":56.25,"seed":false,"run":17,"ready":26,"launch":32,"contact":90,"close":156,"last":60,"unlock":129,"back":141,"settle":151},{"sp":"TidalWave","title":"밀려오는 파도","art":"HighBreaker","tip":"뾰족한 물보라 두 줄기를 베고, 뒤따르는 큰 파도 두 개를 막으세요.","beat":99,"keys":"JJFF","beats":[99,100,101,102],"pull":97,"fire":97.25,"seed":false,"run":170,"ready":196,"launch":202,"contact":247,"close":352},{"sp":"WaterSkip","title":"물수제비","art":"RippleStone","tip":"납작한 돌 하나가 물 위로 세 번 튑니다. 두 번은 반 박 간격으로, 마지막은 한 박 뒤에 베세요.","beat":104,"keys":"JJJ","beats":[104,104.5,105.5],"pull":102,"fire":102.625,"seed":false,"run":300,"ready":325,"launch":341,"contact":376,"close":442},{"sp":"FryPod","title":"둘로 갈라지는 물살","art":"DoubleWave","tip":"둥근 방울 안에 작은 물결 두 개가 보입니다. 터지면 반 박 간격으로 베세요.","beat":108,"keys":"JJ","beats":[108,108.5],"pull":106,"fire":107,"seed":true,"run":387,"ready":427,"launch":453,"contact":479,"close":519}],"start":1939,"end":2472,"notes":[[26,"J",0,56,0],[39,"J",0,56.5,0],[64,"J",0,57.5,0],[90,"F",129,58.5,60],[154,"J",0,61,0],[170,"J",0,96,0],[183,"J",0,96.5,0],[209,"J",0,97.5,0],[247,"J",0,99,0],[273,"J",0,100,0],[299,"F",0,101,0],[325,"F",0,102,0],[376,"J",0,104,0],[389,"J",0,104.5,0],[415,"J",0,105.5,0],[479,"J",0,108,0],[492,"J",0,108.5,0]],"cuts":[[55,61.62],[96,110.1]]},
+{"id":"HillColossus","boss":"골렘 모스","stage":"무너진 돌다리","story":"모스가 돌다리를 내리쳤다. 바윗덩이가 비탈을 굴러온다.","song":"Boss Battle","total":192,"bpm":132,"beat":76,"types":4,"marked":3,"examples":[{"sp":"WheelRoll","title":"돌바퀴 세 개","art":"Wheelstone","tip":"이끼가 낀 돌바퀴 세 개를 반 박 간격으로 베세요.","beat":64,"keys":"JJJ","beats":[64,64.5,65],"pull":62,"fire":62.625,"seed":false,"run":2,"ready":28,"launch":45,"contact":82,"close":139},{"sp":"Quake","title":"지면 강타","art":"BasaltRidge","tip":"땅에서 솟은 돌촉 두 개를 한 박씩 베고, 푸른 결정이 박힌 바위 둘을 연달아 막으세요.","beat":68,"keys":"JJFF","beats":[68,69,70,70.5],"pull":66,"fire":66.375,"seed":false,"run":111,"ready":137,"launch":147,"contact":191,"close":289},{"sp":"Uproot","title":"바위 뽑기","art":"RootStone","tip":"뿌리가 엉긴 바위 두 개를 한 박 간격으로 막으세요.","beat":72,"keys":"FF","beats":[72,73],"pull":70,"fire":70.25,"seed":false,"run":217,"ready":246,"launch":253,"contact":300,"close":357},{"sp":"Long","title":"바위 받치기","art":"Crusher","tip":"골렘이 밀어 올린 바위가 검에 닿으면 세 박 동안 버티세요. 마지막 박에 바위가 쪼개집니다.","beat":76,"keys":"F","beats":[76],"pull":73,"fire":74,"seed":false,"run":319,"ready":328,"launch":355,"contact":409,"close":521,"last":79,"unlock":491,"back":504,"settle":515}],"start":2472,"end":3007,"notes":[[28,"F",0,62,0],[55,"F",0,63,0],[82,"J",0,64,0],[96,"J",0,64.5,0],[109,"J",0,65,0],[191,"J",0,68,0],[219,"J",0,69,0],[246,"F",0,70,0],[259,"F",0,70.5,0],[300,"F",0,72,0],[328,"F",0,73,0],[409,"F",491,76,79],[518,"J",0,80,0]],"cuts":[[61,80.62]]},
+{"id":"SteamCrab","boss":"광부 볼트","stage":"폐광의 지름길","story":"폐광에서 볼트의 태엽이 다시 돈다. 집게 사이로 고정 핀이 드러난다.","song":"Perilous Dungeon","total":227,"bpm":128,"beat":224,"types":4,"marked":0,"examples":[{"sp":"PincerSnap","title":"집게 조이기","art":"Clamp","tip":"첫 집게를 막고 반 박 뒤에 두 번째 집게를 받치세요. 한 박 뒤에 팔의 고정 핀을 베세요.","beat":224,"keys":"FFJ","beats":[224,224.5,225.5],"pull":222,"fire":222.5,"seed":false,"run":2,"ready":28,"launch":42,"contact":85,"close":171,"last":226,"unlock":141,"back":154,"settle":166},{"sp":"Shrapnel","title":"세 갈래 포탄","art":"Grenade","tip":"포탄이 터지면 푸른 쇳조각 두 개를 막고 붉은 광석을 베세요. 모두 반 박 간격입니다.","beat":227,"keys":"FFJ","beats":[227,227.5,228],"pull":225,"fire":226,"seed":true,"run":72,"ready":113,"launch":141,"contact":169,"close":228},{"sp":"GearWind","title":"수정 쏟아내기","art":"QuartzBurst","tip":"태엽이 풀리면 분홍빛 수정 세 덩이가 쏟아집니다. 반 박 간격으로 베세요.","beat":230,"keys":"JJJ","beats":[230,230.5,231],"pull":228,"fire":228.75,"seed":false,"run":171,"ready":197,"launch":218,"contact":253,"close":312},{"sp":"Cannon","title":"폐광의 포격","art":"RivetBall","tip":"날개 달린 포탄 두 발을 연달아 막고 한 박 뒤에 구리 광석을 베세요.","beat":232,"keys":"FFJ","beats":[232,232.5,233.5],"pull":230,"fire":230.625,"seed":false,"run":227,"ready":253,"launch":271,"contact":310,"close":382}],"start":3007,"end":3404,"notes":[[28,"F",0,222,0],[57,"F",0,223,0],[85,"F",0,224,0],[99,"F",141,224.5,226],[127,"J",0,225.5,0],[169,"F",0,227,0],[183,"F",0,227.5,0],[197,"J",0,228,0],[253,"J",0,230,0],[267,"J",0,230.5,0],[282,"J",0,231,0],[310,"F",0,232,0],[324,"F",0,232.5,0],[352,"J",0,233.5,0]],"cuts":[[221,235.1]]},
+{"id":"StormDrake","boss":"뇌룡 바르칸","stage":"번개 치는 고갯길","story":"고갯마루에 먹구름이 몰려온다. 바르칸의 뿔에 번개가 모인다.","song":"Last Mission","total":147,"bpm":140,"beat":26,"types":5,"marked":0,"examples":[{"sp":"Long","title":"뇌룡의 급강하","art":"DrakeDive","tip":"바르칸이 날개를 접고 급강하합니다. 검에 걸린 발톱을 두 박 동안 막아 내세요.","beat":26,"keys":"F","beats":[26],"pull":23.625,"fire":23.875,"seed":false,"run":8,"ready":16,"launch":23,"contact":77,"close":156,"last":28,"unlock":129,"back":141,"settle":151,"charge":true},{"sp":"StormLink","title":"뿔에 맺힌 불꽃","art":"Spark","tip":"뿔에서 튄 불꽃 세 개가 차례로 풀립니다. 한 박에 한 번씩 베세요.","beat":80,"keys":"JJJ","beats":[80,81,82],"pull":78,"fire":78.25,"seed":false,"run":170,"ready":195,"launch":202,"contact":247,"close":326},{"sp":"WindShear","title":"칼바람","art":"WindDrill","tip":"잎이 말려든 회오리 두 개를 한 박씩 베고, 번개에 싸인 우박을 막으세요.","beat":83,"keys":"JJF","beats":[83,84,85],"pull":81,"fire":81.5,"seed":false,"run":248,"ready":273,"launch":285,"contact":324,"close":403},{"sp":"StormDive","title":"급강하하는 벼락","art":"DiveBolt","tip":"새처럼 날개를 편 벼락이 내리꽂힙니다. 두 번 연달아 막고 한 박 뒤에 한 번 더 막으세요.","beat":85.5,"keys":"FFF","beats":[85.5,86,87],"pull":83.5,"fire":84.125,"seed":false,"run":313,"ready":337,"launch":353,"contact":388,"close":455},{"sp":"Thunder","title":"벼락 내리기","art":"ThunderCloud","tip":"왼쪽 구름부터 벼락이 칩니다. 주황빛 불꽃을 두 번 베고 먹구름을 두 번 막으세요.","beat":88,"keys":"JJFF","beats":[88,88.5,89,89.5],"pull":86,"fire":86.75,"seed":false,"run":377,"ready":401,"launch":420,"contact":453,"close":519}],"start":3404,"end":3936,"notes":[[26,"J",0,24,0],[52,"J",0,25,0],[77,"F",129,26,28],[195,"F",0,78,0],[221,"F",0,79,0],[247,"J",0,80,0],[273,"J",0,81,0],[298,"J",0,82,0],[324,"J",0,83,0],[350,"J",0,84,0],[375,"F",0,85,0],[388,"F",0,85.5,0],[401,"F",0,86,0],[427,"F",0,87,0],[453,"J",0,88,0],[465,"J",0,88.5,0],[478,"F",0,89,0],[491,"F",0,89.5,0],[530,"F",531,91,92.5]],"cuts":[[23,29.62],[77,91.1]]},
+{"id":"DrumBoar","boss":"군악대장 브루노","stage":"북소리 초소","story":"브루노가 북을 치면 화살이 쏟아진다. 고개를 숙이면 돌진할 차례다.","song":"Battle Theme II (full)","total":212,"bpm":148,"beat":27,"types":5,"marked":0,"examples":[{"sp":"Long","title":"엄니로 들이받기","art":"TuskRush","tip":"화살을 두 번 베고 무거운 한 발을 막으세요. 다음 박에 엄니가 닿으면 다시 방어를 눌러 두 박을 버티세요.","beat":27,"keys":"F","beats":[27],"pull":24.5,"fire":24.75,"seed":false,"run":78,"ready":85,"launch":92,"contact":146,"close":221,"last":29,"unlock":195,"back":206,"settle":216,"charge":true},{"sp":"RimCall","title":"진군 북소리","art":"MarchVane","tip":"가볍게 두 번, 세게 한 번 북을 칩니다. 두 박 뒤 그 리듬에 맞춰 붉은 깃을 두 번 베고 쇠촉을 막으세요.","beat":96,"keys":"JJF","beats":[96,97,98],"pull":94,"fire":94.375,"seed":false,"run":234,"ready":258,"launch":267,"contact":307,"close":382},{"sp":"DrumRoll","title":"무거운 화살 세 발","art":"RamBolt","tip":"넓은 쇠촉 세 발을 반 박 간격으로 막고 한 박 뒤에 붉은 깃살을 베세요.","beat":100,"keys":"FFFJ","beats":[100,100.5,101,102],"pull":98,"fire":98.5,"seed":false,"run":332,"ready":355,"launch":367,"contact":404,"close":479},{"sp":"DrumBreak","title":"초소의 속사","art":"TwinPoint","tip":"푸른 깃털이 달린 화살 두 발을 한 박씩 막고 검은 화살 두 발을 연달아 베세요.","beat":104,"keys":"FFJJ","beats":[104,105,106,106.5],"pull":102,"fire":102.5,"seed":false,"run":430,"ready":453,"launch":465,"contact":501,"close":588},{"sp":"CymbalEcho","title":"두 발씩 쏘기","art":"EchoFletch","tip":"촉이 두 갈래인 화살을 반 박 간격으로 두 번 베세요. 첫 타에서 두 박 뒤에 한 쌍이 더 옵니다.","beat":107.5,"keys":"JJJJ","beats":[107.5,108,109.5,110],"pull":105.5,"fire":106,"seed":false,"run":515,"ready":538,"launch":550,"contact":586,"close":673}],"start":3936,"end":4622,"notes":[[0,"F",0,21,0],[25,"J",0,22,0],[49,"J",0,23,0],[73,"J",0,24,0],[98,"J",0,25,0],[122,"F",0,26,0],[146,"F",195,27,29],[219,"J",0,30,0],[258,"J",0,94,0],[282,"J",0,95,0],[307,"J",0,96,0],[331,"J",0,97,0],[355,"F",0,98,0],[404,"F",0,100,0],[416,"F",0,100.5,0],[428,"F",0,101,0],[453,"J",0,102,0],[501,"F",0,104,0],[526,"F",0,105,0],[550,"J",0,106,0],[562,"J",0,106.5,0],[586,"J",0,107.5,0],[599,"J",0,108,0],[635,"J",0,109.5,0],[647,"J",0,110,0]],"cuts":[[21,30.62],[93,111.6]]},
+{"id":"SilkWeaver","boss":"여왕거미 아라네","stage":"찢어진 군기","story":"아라네의 거미줄이 군기를 뒤덮었다. 독침 뒤로 두 매듭이 따라온다.","song":"Traveling the Sky","total":153,"bpm":137,"beat":56,"types":4,"marked":2,"examples":[{"sp":"CrossStitch","title":"엇갈리는 독침","art":"CrossSting","tip":"엇갈린 독침을 한 박씩 두 번 막고 붉은 실이 감긴 고치 두 개를 반 박 간격으로 베세요.","beat":48,"keys":"FFJJ","beats":[48,49,49.5,50],"pull":46,"fire":46.5,"seed":false,"run":2,"ready":26,"launch":40,"contact":79,"close":160},{"sp":"RibbonKnot","title":"세 개의 매듭","art":"SilkTie","tip":"매듭을 두 번 연달아 베세요. 한 박 뒤에 독침을 막고 다시 한 박 뒤에 마지막 매듭을 베세요.","beat":51,"keys":"JJFJ","beats":[51,51.5,52.5,53.5],"pull":49,"fire":49.5,"seed":false,"run":80,"ready":105,"launch":118,"contact":158,"close":252},{"sp":"ThreadPull","title":"거미줄 끊기","art":"ThreadHeart","tip":"독침을 두 박 반 동안 받치세요. 붉은 끈으로 묶인 매듭 두 개를 한 박에 하나씩 베세요.","beat":56,"keys":"FJJ","beats":[56,57,58],"pull":54,"fire":54.375,"seed":false,"run":212,"ready":237,"launch":247,"contact":289,"close":383,"last":58.5,"unlock":355,"back":367,"settle":378},{"sp":"Shuttle","title":"독침 사이의 고치","art":"EyePod","tip":"독침을 막고 반 박 뒤에 눈이 보이는 고치를 베세요. 한 박 뒤에 다음 독침을 막으세요.","beat":59.5,"keys":"FJF","beats":[59.5,60,61],"pull":57.5,"fire":58.125,"seed":false,"run":304,"ready":329,"launch":345,"contact":381,"close":449}],"start":4622,"end":5085,"notes":[[0,"F",0,45,0],[26,"J",0,46,0],[53,"J",0,47,0],[79,"F",0,48,0],[105,"F",0,49,0],[118,"J",0,49.5,0],[132,"J",0,50,0],[158,"J",0,51,0],[171,"J",0,51.5,0],[197,"F",0,52.5,0],[224,"J",0,53.5,0],[250,"J",0,54.5,0],[263,"J",0,55,0],[289,"F",355,56,58.5],[316,"J",0,57,0],[342,"J",0,58,0],[381,"F",0,59.5,0],[394,"J",0,60,0],[421,"F",0,61,0],[447,"J",0,62,0],[460,"J",0,62.5,0]],"cuts":[[45,62.6]]},
+{"id":"BeaconFox","boss":"불여우 홍련","stage":"봉화 언덕","story":"홍련이 마지막 봉화에 불을 붙인다. 불씨 사이로 푸른 여우불이 날아든다.","song":"Battle Theme IV (full)","total":187,"bpm":138,"beat":47.5,"types":5,"marked":0,"examples":[{"sp":"Long","title":"화로의 불길","art":"FireStream","tip":"화로가 기울면 한 박 반 동안 불길을 가르세요. 꺼진 화로에 여우가 다시 불을 붙입니다.","beat":47.5,"keys":"F","beats":[47.5],"pull":45.125,"fire":45.5,"seed":false,"run":21,"ready":29,"launch":39,"contact":91,"close":158,"last":49,"unlock":130,"back":142,"settle":153},{"sp":"LeafFall","title":"불붙은 단풍잎","art":"MapleFlame","tip":"불타는 단풍잎 두 장을 연달아 베세요. 한 박 뒤에 두 장이 더 떨어집니다.","beat":108,"keys":"JJJJ","beats":[108,108.5,109.5,110],"pull":106,"fire":106.625,"seed":false,"run":173,"ready":198,"launch":214,"contact":250,"close":330},{"sp":"NightSignal","title":"밤의 봉화","art":"FoxMask","tip":"여우 얼굴이 보이는 불길을 막고 붉은 불씨를 베세요. 남은 두 번은 연달아 막으세요.","beat":112,"keys":"FJFF","beats":[112,113,114,114.5],"pull":110,"fire":110.5,"seed":false,"run":278,"ready":302,"launch":315,"contact":354,"close":448},{"sp":"LampRelay","title":"화로에서 튄 불씨","art":"TwinFlare","tip":"화로에서 튄 불씨 두 개를 연달아 베세요. 한 박 뒤에 푸른 여우불을 막으세요.","beat":116,"keys":"JJF","beats":[116,116.5,117.5],"pull":114,"fire":114.375,"seed":false,"run":382,"ready":407,"launch":416,"contact":459,"close":526},{"sp":"PaperFlock","title":"여우불 세 줄기","art":"SwiftFire","tip":"제비 한 마리가 먼저 날아옵니다. 막고 한 박 뒤에 남은 두 마리를 반 박 간격으로 막으세요.","beat":118.5,"keys":"FFF","beats":[118.5,119.5,120],"pull":116.5,"fire":117.125,"seed":false,"run":447,"ready":472,"launch":488,"contact":524,"close":591}],"start":5085,"end":5690,"notes":[[26,"J",0,45,0],[39,"J",0,45.5,0],[65,"F",0,46.5,0],[91,"F",130,47.5,49],[156,"F",0,50,0],[172,"F",0,105,0],[185,"F",0,105.5,0],[211,"J",0,106.5,0],[224,"J",0,107,0],[250,"J",0,108,0],[263,"J",0,108.5,0],[289,"J",0,109.5,0],[302,"J",0,110,0],[354,"F",0,112,0],[381,"J",0,113,0],[407,"F",0,114,0],[420,"F",0,114.5,0],[459,"J",0,116,0],[472,"J",0,116.5,0],[498,"F",0,117.5,0],[524,"F",0,118.5,0],[550,"F",0,119.5,0],[563,"F",0,120,0]],"cuts":[[44,50.62],[105,121.6]]},
+{"id":"SiegeTurtle","boss":"포대장 던컨","stage":"해자를 건너서","story":"던컨이 성 앞의 다리를 끌어올린다. 쇠구슬을 받아쳐 도르래를 부수자.","song":"The Evil One","total":184,"bpm":151,"beat":136,"types":4,"marked":3,"examples":[{"sp":"BoltRain","title":"쇠뇌 일제사격","art":"CutArrow","tip":"쇠뇌에 꽂힌 화살 네 발을 한 박씩 베세요. 마지막 한 발은 시위가 늦게 풀립니다.","beat":124,"keys":"JJJJ","beats":[124,125,126,127],"pull":122,"fire":122.375,"seed":false,"run":94,"ready":119,"launch":128,"contact":167,"close":264},{"sp":"Counterweight","title":"도르래 부수기","art":"PulleyBall","tip":"줄이 달린 쇠구슬을 한 박 반 간격으로 세 번 돌려보내세요. 맞힐 때마다 줄이 풀립니다.","beat":128,"keys":"FFF","beats":[128,129.5,131],"pull":126,"fire":126.25,"seed":false,"run":186,"ready":215,"launch":221,"contact":262,"close":360},{"sp":"IronRain","title":"떨어지는 가시 철구","art":"Mace","tip":"톱날 화살을 베고 위에서 떨어지는 가시 철구 두 개를 막으세요. 마지막 화살은 바닥을 스칩니다.","beat":132,"keys":"JFFJ","beats":[132,133,134,135],"pull":130,"fire":130.25,"seed":false,"run":282,"ready":310,"launch":316,"contact":358,"close":455},{"sp":"HarpoonLine","title":"작살 줄 끊기","art":"TetherPoint","tip":"작살을 세 박 동안 받치세요. 줄에 달린 매듭을 한 박에 하나씩 두 번 베세요.","beat":136,"keys":"FJJ","beats":[136,137,138],"pull":134,"fire":134.25,"seed":false,"run":377,"ready":405,"launch":411,"contact":453,"close":550,"last":139,"unlock":525,"back":536,"settle":546}],"start":5690,"end":6253,"notes":[[0,"F",0,117,0],[24,"F",0,118,0],[48,"J",0,119,0],[72,"F",143,120,123],[95,"J",0,121,0],[119,"J",0,122,0],[167,"J",0,124,0],[191,"J",0,125,0],[215,"J",0,126,0],[239,"J",0,127,0],[262,"F",0,128,0],[298,"F",0,129.5,0],[334,"F",0,131,0],[358,"J",0,132,0],[382,"F",0,133,0],[405,"F",0,134,0],[429,"J",0,135,0],[453,"F",525,136,139],[477,"J",0,137,0],[501,"J",0,138,0],[548,"J",0,140,0]],"cuts":[[117,140.6]]},
+{"id":"IronRam","boss":"기사단장 발터","stage":"굳게 닫힌 성문","story":"성문 앞에 발터가 버티고 섰다. 빗장을 뽑자 철창이 떨어진다.","song":"MonsterVania #2","total":161,"bpm":134,"beat":27,"types":5,"marked":0,"examples":[{"sp":"Long","title":"산양 기사의 돌진","art":"ShieldRam","tip":"기사가 몸을 낮추고 방패를 앞세워 들어옵니다. 철창이 떨어질 때와 달리 두 박 동안 밀어내기만 하세요.","beat":27,"keys":"F","beats":[27],"pull":24.375,"fire":25,"seed":false,"run":2,"ready":11,"launch":27,"contact":81,"close":164,"last":29,"unlock":135,"back":147,"settle":158,"charge":true},{"sp":"Bulwark","title":"방패 깨기","art":"ShieldBolt","tip":"둥근 촉이 달린 화살 세 발을 돌려보내 방패를 깨세요.","beat":67,"keys":"FFF","beats":[67,68,69],"pull":65,"fire":65.25,"seed":false,"run":178,"ready":205,"launch":212,"contact":259,"close":341},{"sp":"LockShot","title":"성문 틈새 사격","art":"KeyBolt","tip":"열쇠 모양 화살을 두 번 연달아 베세요. 마지막 한 발은 한 박 뒤에 옵니다.","beat":72,"keys":"JJJ","beats":[72,72.5,73.5],"pull":70,"fire":70.625,"seed":false,"run":314,"ready":339,"launch":356,"contact":393,"close":462},{"sp":"Phalanx","title":"성벽의 궁수","art":"TowerBolt","tip":"성벽에서 화살 네 발을 쏩니다. 무거운 두 발을 막고 가벼운 두 발을 베세요.","beat":74.5,"keys":"FFJJ","beats":[74.5,75,75.5,76],"pull":72.5,"fire":73.25,"seed":false,"run":381,"ready":406,"launch":427,"contact":460,"close":529},{"sp":"GateDrop","title":"방패 돌진과 철창","art":"Grille","tip":"방패를 막고 한 박 뒤에 철창을 받치세요. 누른 채로 잠금쇠를 두 번 베세요.","beat":80,"keys":"FFJJ","beats":[80,81,82,82.5],"pull":78,"fire":78.5,"seed":false,"run":529,"ready":554,"launch":568,"contact":608,"close":718,"last":83,"unlock":689,"back":701,"settle":712}],"start":6253,"end":6984,"notes":[[0,"F",0,24,0],[27,"F",0,25,0],[54,"F",0,26,0],[81,"F",135,27,29],[162,"J",0,30,0],[178,"F",0,64,0],[192,"F",0,64.5,0],[205,"J",0,65,0],[218,"J",0,65.5,0],[259,"F",0,67,0],[286,"F",0,68,0],[312,"F",0,69,0],[339,"J",0,70,0],[353,"J",0,70.5,0],[393,"J",0,72,0],[406,"J",0,72.5,0],[433,"J",0,73.5,0],[460,"F",0,74.5,0],[474,"F",0,75,0],[487,"J",0,75.5,0],[500,"J",0,76,0],[541,"J",0,77.5,0],[568,"J",0,78.5,0],[608,"F",0,80,0],[635,"F",689,81,83],[662,"J",0,82,0],[675,"J",0,82.5,0],[715,"J",0,84,0],[729,"J",0,84.5,0]],"cuts":[[24,30.62],[64,84.6]]},
+{"id":"MoonOwl","boss":"파수꾼 루나","stage":"달빛 정원","story":"보름달이 가려졌다. 루나가 발톱을 세우고 날개를 접는다.","song":"Infinite Darkness","total":189,"bpm":140,"beat":172,"types":5,"marked":4,"examples":[{"sp":"Talons","title":"교차하는 발톱","art":"Rake","tip":"발톱이 할퀸 자리에 바람이 일어납니다. 반 박 간격으로 세 번 막으세요.","beat":66.5,"keys":"FFF","beats":[66.5,67,67.5],"pull":64.5,"fire":65.25,"seed":false,"run":14,"ready":38,"launch":58,"contact":90,"close":143},{"sp":"MoonOrbit","title":"돌아오는 칼바람","art":"MoonReturn","tip":"초승달 칼바람을 막고 별이 달린 깃털을 베세요. 반 박 뒤에 같은 초승달이 돌아옵니다.","beat":68,"keys":"FJF","beats":[68,69,69.5],"pull":66,"fire":66.375,"seed":false,"run":49,"ready":77,"launch":86,"contact":128,"close":195},{"sp":"NightDive","title":"깃털 비","art":"DivePlumes","tip":"끝이 둘로 갈라진 깃털이 떨어집니다. 반 박 간격으로 두 번 베세요.","beat":70.5,"keys":"JJ","beats":[70.5,71],"pull":68.5,"fire":69.125,"seed":false,"run":117,"ready":141,"launch":157,"contact":193,"close":233},{"sp":"Eclipse","title":"월식","art":"DarkMoon","tip":"검은 달이 그려진 깃털을 베고 칼바람을 막으세요. 달이 가려지면 나머지 깃털을 두 번 베세요.","beat":72,"keys":"JFJJ","beats":[72,73,73.5,74.5],"pull":70,"fire":70.625,"seed":false,"run":155,"ready":180,"launch":196,"contact":231,"close":323},{"sp":"Long","title":"두 번의 급강하","art":"OwlSwoop","tip":"달을 가리고 내려오는 루나를 세 박 동안 막으세요. 한 박 반 뒤에 다시 덮치면 또 세 박을 버티세요.","beat":172,"keys":"FF","beats":[172,176.5],"pull":169.625,"fire":169.875,"seed":false,"run":345,"ready":353,"launch":360,"contact":415,"close":635,"last":179.5,"unlock":607,"back":619,"settle":630,"charge":true}],"start":6984,"end":7633,"notes":[[0,"J",0,63,0],[25,"F",0,64,0],[51,"J",0,65,0],[64,"F",0,65.5,0],[90,"F",0,66.5,0],[103,"F",0,67,0],[115,"F",0,67.5,0],[128,"F",0,68,0],[154,"J",0,69,0],[167,"F",0,69.5,0],[193,"J",0,70.5,0],[205,"J",0,71,0],[231,"J",0,72,0],[257,"F",0,73,0],[270,"J",0,73.5,0],[295,"J",0,74.5,0],[334,"F",0,76,0],[363,"J",0,170,0],[389,"J",0,171,0],[415,"F",492,172,175],[530,"F",607,176.5,179.5],[646,"J",0,181,0]],"cuts":[[63,76.1],[169,181.12]]},
+{"id":"MirrorShade","boss":"그림자 녹스","stage":"거울 회랑","story":"거울 속 녹스가 나보다 먼저 칼을 뽑았다. 칼끝을 따라 유리가 갈라진다.","song":"Jester Battle","total":228,"bpm":140,"beat":59.5,"types":6,"marked":5,"examples":[{"sp":"Juggle","title":"파편 사이로 베기","art":"GlassStar","tip":"엇갈린 검격을 막고 별 모양 파편 두 개를 벤 뒤 마지막 검격을 막으세요.","beat":45,"keys":"FJJF","beats":[45,45.5,46,46.5],"pull":43,"fire":43.75,"seed":false,"run":1,"ready":25,"launch":45,"contact":77,"close":143},{"sp":"CardTrick","title":"거울 파편","art":"ScarletPrism","tip":"거울에 비친 파편을 보세요. 한 번 베고 한 박 뒤에 두 번 더 베세요.","beat":48,"keys":"JJJ","beats":[48,49,49.5],"pull":46,"fire":46.625,"seed":false,"run":78,"ready":103,"launch":119,"contact":154,"close":220},{"sp":"GlassBreak","title":"깨진 거울","art":"TwinShard","tip":"거울이 둘로 깨집니다. 둥근 왼쪽 조각을 베고 반 박 뒤에 칼날이 솟은 조각을 막으세요.","beat":51.5,"keys":"JF","beats":[51.5,52],"pull":49.5,"fire":50.5,"seed":true,"run":152,"ready":193,"launch":218,"contact":244,"close":285},{"sp":"HatTrick","title":"분신의 세 번 찌르기","art":"MirrorThrust","tip":"거울 속에서 찌르는 검을 막고 한 박을 기다리세요. 나머지 두 번은 연달아 막으세요.","beat":53.5,"keys":"FFF","beats":[53.5,54.5,55],"pull":51.5,"fire":51.875,"seed":false,"run":216,"ready":244,"launch":254,"contact":295,"close":362},{"sp":"LookingGlass","title":"거울 반사","art":"WatchingShard","tip":"눈이 비치는 파편을 베고 휘어진 검격을 두 번 막으세요. 한 박 뒤에 파편이 하나 더 옵니다.","beat":56,"keys":"JFFJ","beats":[56,56.5,57,58],"pull":54,"fire":54.375,"seed":false,"run":281,"ready":308,"launch":318,"contact":360,"close":439},{"sp":"Long","title":"거울 밖의 분신","art":"MirrorLunge","tip":"검을 뽑은 분신이 거울 밖으로 뛰어듭니다. 두 박을 버텨 밀어내면 거울에 금이 갑니다.","beat":59.5,"keys":"F","beats":[59.5],"pull":56.625,"fire":57.375,"seed":false,"run":368,"ready":376,"launch":395,"contact":450,"close":529,"last":61.5,"unlock":501,"back":513,"settle":524,"charge":true}],"start":7633,"end":8176,"notes":[[0,"J",0,42,0],[77,"F",0,45,0],[90,"J",0,45.5,0],[103,"J",0,46,0],[115,"F",0,46.5,0],[154,"J",0,48,0],[180,"J",0,49,0],[193,"J",0,49.5,0],[244,"J",0,51.5,0],[257,"F",0,52,0],[295,"F",0,53.5,0],[321,"F",0,54.5,0],[334,"F",0,55,0],[360,"J",0,56,0],[373,"F",0,56.5,0],[385,"F",0,57,0],[411,"J",0,58,0],[450,"F",501,59.5,61.5],[527,"F",0,62.5,0],[540,"F",0,63,0]],"cuts":[[42,63.12]]},
+{"id":"BellWraith","boss":"종지기 모르트","stage":"왕좌에 깃든 망령","story":"모르트가 마지막 종을 울린다. 왕좌 앞에 쓰러진 기사들이 일어선다.","song":"Strong Boss","total":333,"bpm":158,"beat":236,"types":8,"marked":1,"examples":[{"sp":"Seal","title":"봉인 깨기","art":"SealEcho","tip":"푸른 파동을 네 번 돌려보내 종을 봉인한 자물쇠를 깨세요.","beat":232,"keys":"FFFF","beats":[232,233,234,235],"pull":230,"fire":230.125,"seed":false,"run":12,"ready":45,"launch":48,"contact":91,"close":184},{"sp":"Long","title":"종의 울림","art":"Resonance","tip":"보라색 울림이 닿으면 두 박 반을 버티세요. 밀어낸 울림이 종에 금을 내고 종 아래 기사가 무릎을 꿇습니다.","beat":236,"keys":"F","beats":[236],"pull":233.25,"fire":233.625,"seed":false,"run":112,"ready":119,"launch":128,"contact":182,"close":263,"last":238.5,"unlock":239,"back":250,"settle":259},{"sp":"Requiem","title":"기사단 소집","art":"HornThrust","tip":"뿔 투구를 쓴 기사들입니다. 칼을 겨눈 둘을 한 박씩 막고 금이 간 갑옷 둘을 한 박씩 베세요.","beat":240,"keys":"FFJJ","beats":[240,241,242,243],"pull":238,"fire":238.25,"seed":false,"run":197,"ready":227,"launch":233,"contact":273,"close":366},{"sp":"KnightMarch","title":"망령 기사단","art":"WingCharge","tip":"날개 투구를 보세요. 금이 간 갑옷 둘을 한 박씩 베고 찌르는 칼 둘을 반 박 간격으로 막으세요.","beat":244,"keys":"JJFF","beats":[244,245,246,246.5],"pull":242,"fire":242.625,"seed":false,"run":297,"ready":319,"launch":333,"contact":364,"close":446},{"sp":"CrownBind","title":"왕의 사슬","art":"CrownLink","tip":"사슬을 받치고 붉은 천을 묶은 고리를 한 박마다 두 번 베세요. 손을 떼면 종소리를 한 번 더 막으세요.","beat":248,"keys":"FJJF","beats":[248,249,250,251],"pull":246,"fire":246.25,"seed":false,"run":380,"ready":410,"launch":415,"contact":455,"close":548,"last":250.5,"unlock":512,"back":523,"settle":532},{"sp":"Pendulum","title":"흔들리는 종채","art":"GuardMallet","tip":"종채를 막고 고리를 벤 다음 돌아오는 종채를 막으세요.","beat":253,"keys":"FJF","beats":[253,254,255],"pull":251,"fire":251.375,"seed":false,"run":496,"ready":524,"launch":532,"contact":569,"close":639},{"sp":"Toll","title":"종 치기","art":"Chime","tip":"종이 울릴 때마다 금빛 파동이 옵니다. 검에 닿을 때 한 번씩 베세요.","beat":259.5,"keys":"JJJ","beats":[259.5,260.5,261.5],"pull":257.5,"fire":258,"seed":false,"run":647,"ready":672,"launch":683,"contact":717,"close":788},{"sp":"Final","title":"마지막 일격","art":"BrokenBell","tip":"사슬을 받친 채 고리를 두 번 끊으세요. 마지막 방어를 끝내면 주인공이 모르트에게 달려듭니다.","beat":345,"keys":"FJJF","beats":[345,346,347,348],"pull":343,"fire":343.25,"seed":false,"run":815,"ready":845,"launch":851,"contact":890,"close":1198,"last":347.5,"unlock":947,"back":1004,"settle":1036}],"start":8176,"end":9375,"notes":[[0,"J",0,228,0],[22,"J",0,229,0],[45,"F",0,230,0],[57,"F",0,230.5,0],[91,"F",0,232,0],[114,"F",0,233,0],[136,"F",0,234,0],[159,"F",0,235,0],[182,"F",239,236,238.5],[273,"F",0,240,0],[296,"F",0,241,0],[319,"J",0,242,0],[341,"J",0,243,0],[364,"J",0,244,0],[387,"J",0,245,0],[410,"F",0,246,0],[421,"F",0,246.5,0],[455,"F",512,248,250.5],[478,"J",0,249,0],[501,"J",0,250,0],[524,"F",0,251,0],[569,"F",0,253,0],[592,"J",0,254,0],[615,"F",0,255,0],[638,"J",0,256,0],[660,"J",0,257,0],[683,"F",0,258,0],[695,"F",0,258.5,0],[717,"J",0,259.5,0],[740,"J",0,260.5,0],[763,"J",0,261.5,0],[786,"F",0,262.5,0],[797,"F",0,263,0],[799,"J",0,341,0],[822,"F",0,342,0],[833,"F",0,342.5,0],[845,"J",0,343,0],[856,"J",0,343.5,0],[890,"F",947,345,347.5],[913,"J",0,346,0],[936,"J",0,347,0],[959,"F",0,348,0]],"cuts":[[228,263.1],[341,353.234]]}
+];
+const $ = id => document.getElementById(id)
+const video = $('tape')
+const nav = document.querySelector('nav')
+const regions = ["바람들 마을","용의 산길","성 밖 야영지","검은 성"]
+let index = 0
+let current = stages[0]
+let region = -1
+let looping = true
+let currentCast, focused = false, previousFrame = -1
+let awaitingStart = 0
+
+function control(parent,text,title,action) {
+  const b = document.createElement('button')
+  b.type = 'button'
+  b.textContent = text
+  b.title = title
+  b.onclick = action
+  parent.appendChild(b)
+  return b
+}
+function pressed(b,on) { b.setAttribute('aria-pressed',String(on)) }
+function put(id,text) { $(id).textContent = text }
+function play() {
+  if(focused && (relFrame() < currentCast.run-1 || relFrame() >= currentCast.close-1)) seek(currentCast.run)
+  else if (relFrame() >= current.end-current.start-1) seek(0)
+  video.play().catch(err => {
+    if (err.name !== 'AbortError') put('clock','재생 버튼을 눌러 주세요')
+  })
+}
+function toggle(){ if (video.paused) play(); else video.pause() }
+function seek(n) {
+  const limit = current.end-current.start-1
+  awaitingStart = current.start+Math.max(0,Math.min(limit,n))
+  if (video.readyState) video.currentTime = (awaitingStart+.08)/60
+  showTime(awaitingStart-current.start)
+}
+function resetSection() {
+  focused=false
+  put('loop','구간 반복')
+}
+function chooseCast(n,preview){
+  currentCast=current.examples[n]
+  resetSection()
+  const t=currentCast
+  Array.from($('skills').children).forEach((b,i)=>pressed(b,n===i))
+  current.notes.forEach((r,i)=>$('keys').children[i].dataset.spot=String(t.beats.includes(r[3])))
+  put('skill',t.title)
+  put('tip',t.tip)
+  const hits=document.createElement('span')
+  hits.className='hits'
+  $('tip').append(hits)
+  t.beats.forEach((beat,i)=>{
+    const idx=current.notes.findIndex(r=>r[3]===beat)
+    const key=t.keys[i]
+    const hold=current.notes[idx][2]
+    const until=current.notes[idx][4]
+    const label=beat+'박 '+(hold?'버티기':key==='J'?'베기':'방어')+' 보기'
+    const button=control(hits,hold?'F 유지':key,label,()=>$('keys').children[idx].click())
+    button.setAttribute('aria-label',label)
+    if(hold || key==='F') button.className=hold?'hold':'guard'
+    const number=document.createElement('small')
+    number.textContent=beat+(until?'~'+until:'')+'박'
+    button.append(number)
+  })
+  put('focus',t.beat+'박 기술 보기')
+  $('art').src=(['CutArrow','GuardMallet'].includes(t.art)?'../../.local/previews/':'../../Assets/Resources/BeatArt/Journey/')+t.art+'.png'
+  $('art').alt=t.title+' 그림'
+  $('moments').replaceChildren()
+  const stopAt=[['ready',t.seed?'갈라지기 전':'준비',t.pull],
+    ['launch',t.seed?'갈라지기':t.charge?'돌진':t.unlock!=null?'다가오기':'발사',t.fire],
+    ['contact',t.charge?'맞대기':'첫 타격',t.beat]]
+  if(t.unlock!=null){
+    const final=t.sp==='Final'
+    stopAt.push(['unlock','방어 끝',t.last],
+      ['back',final?'마지막 일격':t.charge?'밀어내기':'반격',final?349.97:+(t.last+.47).toFixed(2)],
+      ['settle',final?'종이 깨질 때':t.charge?'물러서기':'반격 뒤',final?351.4:+(t.last+.88).toFixed(2)])
+  }
+  for (const [k,txt,beat] of stopAt) {
+    const label=txt+' '+beat+'박'
+    const b=control($('moments'),txt,label,()=>{
+      resetSection()
+      video.pause()
+      seek(t[k])
+    })
+    b.dataset.frame=t[k]
+    b.setAttribute('aria-label',label)
+    const number=document.createElement('b')
+    number.textContent=beat+'박'
+    b.append(number)
+    pressed(b,false)
+  }
+  previousFrame=-1
+  if(preview){video.pause();seek(t.ready)}
+  const hash='#'+current.id+(current.marked===n?'':'/'+t.sp)
+  if(location.hash!==hash) history.replaceState(null,'',hash)
+}
+function showNotes(on) {
+  document.body.classList.toggle('blind', !on)
+  put('hide', on?'순서 가리기':'순서 보기')
+  pressed($('hide'),!on)
+}
+function showRegion(world){
+  region = world
+  Array.from(nav.children).forEach((b,i)=>pressed(b,i===world))
+  $('bosses').replaceChildren()
+  stages.slice(world*4,world*4+4).forEach((d,i)=>{
+    const b = control($('bosses'),'',d.stage+'  '+d.examples[d.marked].title,()=>openStage(world*4+i,true))
+    const portrait = document.createElement('img')
+    const ready = {SilkWeaver:'SpiderRest', MoonOwl:'OwlRest'}[d.id]
+    portrait.src = ready ? '../../Assets/Resources/BeatArt/Journey/'+ready+'.png'
+      : '../../Assets/03.Graphics/Boss/Cast/'+d.id+'/'+d.id+'_Ready.png'
+    portrait.alt = ''
+    const name = document.createElement('b')
+    const sub = document.createElement('small')
+    sub.textContent = (world+1)+'-'+(i+1)+'　'+d.types+'장면'
+    name.append(sub,document.createTextNode(d.boss))
+    b.append(portrait,name)
+  })
+}
+function openStage(i,autoplay,spell){
+  const world = Math.floor(i/4)
+  index = i
+  current = stages[i]
+  if (region!==world) showRegion(world)
+  Array.from($('bosses').children).forEach((b,n)=>pressed(b,n===i%4))
+  const d=current
+  const num=(world+1)+'-'+(i%4+1)
+  put('boss',d.boss)
+  put('stage',num+'  '+d.stage)
+  put('story',d.story)
+  previousFrame=-1
+  put('types',d.types+'장면')
+  put('hits',d.total+'타')
+  put('bpm',d.bpm+' BPM')
+  put('song','♪  '+d.song)
+  $('skills').replaceChildren()
+  d.examples.forEach((cast,j)=>control($('skills'),cast.title,cast.beat+'박 '+cast.title,()=>chooseCast(j,true)))
+  $('time').max=d.end-d.start-1
+  $('keys').replaceChildren()
+  d.notes.forEach(([f,key,until,beat,end])=>{
+    const label=beat+(end?'~'+end:'')+'박 '+(until?'버티기':key==='J'?'베기':'방어')
+    const button=control($('keys'),until?'F 유지':key,label,()=>{resetSection();video.pause(); seek(f)})
+    button.setAttribute('aria-label',label+' 보기')
+    button.className=until?'hold':key==='F'?'guard':'cut'
+  })
+  const wanted = d.examples.findIndex(t=>t.sp===spell)
+  chooseCast(wanted<0?d.marked:wanted,false)
+  document.title=d.boss+' | 보스 기술 도감'
+  seek(autoplay?0:currentCast.ready)
+  if (autoplay) play()
+}
+function relFrame(){ return video.currentTime*60-current.start }
+function showTime(frame){
+  const length=current.end-current.start
+  const n=Math.max(0,Math.min(length-1,Math.floor(frame+.03)))
+  if(!currentCast)return
+  if(n!==previousFrame){
+    Array.from($('moments').children).forEach(btn=>pressed(btn,Number(btn.dataset.frame)===n))
+    // 사슬을 받친 채로 베는 장면에서는 F와 J를 함께 강조한다.
+    const keys = $('keys').children
+    current.notes.forEach(([hit,_,end],i)=>{
+      keys[i].classList.toggle('active',n>=hit && n<=(end||hit+9))
+    })
+    previousFrame=n
+  }
+  $('time').value=n
+  put('clock',(n/60).toFixed(1)+' / '+(length/60).toFixed(1)+'초')
+}
+function finish(){
+  if(looping){ seek(focused?currentCast.run:0); if(video.paused) play() }
+  else {video.pause();seek(focused?currentCast.close:current.end-current.start-1)}
+}
+function watch(){
+  if(!video.paused&&!video.seeking){
+    const f=relFrame()
+    if(f>=(focused?currentCast.close:current.end-current.start)-.45)finish()
+    else showTime(f)
+  }
+  requestAnimationFrame(watch)
+}
+function fromHash(){
+  const [id,spell] = location.hash.slice(1).split('/')
+  const i=stages.findIndex(d=>id===d.id)
+  openStage(i<0?0:i,!video.paused,spell)
+}
+regions.forEach((r,w)=>{
+  const b=control(nav,r,r+' 첫 전투',()=>openStage(w*4,true))
+  const n=document.createElement('small')
+  n.textContent='0'+(w+1)
+  b.prepend(n)
+})
+video.addEventListener('loadedmetadata',()=>seek(awaitingStart-current.start))
+video.addEventListener('seeked',()=>showTime(relFrame()))
+video.addEventListener('ended',finish)
+video.addEventListener('play',()=>put('play','멈춤'))
+video.addEventListener('pause',()=>put('play','재생'))
+video.addEventListener('error',()=>put('clock','영상 파일이 있는지 확인해 주세요'))
+video.onclick=$('play').onclick=toggle
+$('again').onclick=()=>{resetSection();seek(0);play()}
+$('hide').onclick=()=>showNotes(document.body.classList.contains('blind'))
+$('focus').onclick=()=>{
+  focused=true
+  put('loop','기술 반복')
+  seek(currentCast.run)
+  play()
+}
+$('sound').onclick=()=>{
+  video.muted=!video.muted
+  put('sound',video.muted?'소리 켜기':'소리 끄기')
+  pressed($('sound'),video.muted)
+}
+$('slower').onclick=()=>{
+  video.playbackRate=video.playbackRate===1 ? .5 : 1
+  pressed($('slower'),video.playbackRate===.5)
+}
+$('loop').onclick=()=>{looping=!looping;pressed($('loop'),looping)}
+$('time').oninput=e=>{resetSection();seek(Number(e.target.value))}
+window.addEventListener('hashchange',fromHash)
+window.addEventListener('keydown',e=>{
+  if(e.target.matches('input')||e.altKey||e.metaKey||e.ctrlKey)return
+  if(/^[1-4]$/.test(e.key)){
+    e.preventDefault()
+    openStage((Number(e.key)-1)*4,!video.paused)
+  }
+  if(e.code==='Space'&&!e.target.matches('button')){e.preventDefault();toggle()}
+  if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
+    e.preventDefault()
+    openStage((index+(e.key==='ArrowLeft'?-1:1)+stages.length)%stages.length,!video.paused)
+  }
+})
+fromHash()
+watch()
+</script>
+</body>
+</html>

@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>이전 채보 비교 | BeatMonster</title>
+<style>
+:root{--ink:#202839;--paper:#fffbef;--brown:#685f50;--rule:#dfd6c3;--accent:#9c3820;--blue:#245574}
+*{box-sizing:border-box}
+body{background:#f5efdf;color:var(--ink);font:15px/1.55 "Pretendard","Malgun Gothic",sans-serif;margin:0;word-break:keep-all}
+button,a{color:inherit;font:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid #1478b2;outline-offset:3px}
+a{text-underline-offset:4px}
+a:hover{color:var(--accent)}
+h1,h2,h3,p{margin:0}
+main{max-width:1328px;margin:auto;padding:22px 36px 45px}
+header{display:flex;gap:14px 24px;align-items:center;justify-content:space-between;flex-wrap:wrap;border-bottom:3px solid var(--ink);padding-bottom:13px}
+h1{font-size:27px;font-weight:950;letter-spacing:-1px}
+h1 span{color:var(--accent);font:italic 900 20px Georgia,serif;letter-spacing:0;margin-right:16px}
+header a{font-weight:700;font-size:14px}
+nav{display:flex;gap:18px;flex-wrap:wrap}
+.book{display:grid;grid-template-columns:224px 1fr;gap:34px;margin-top:18px}
+aside{border-right:1px solid #cdc0ad;padding-right:20px}
+aside h3{font-size:13px;letter-spacing:1px;color:var(--brown);margin:15px 0 5px}
+aside h3:first-child{margin-top:0}
+aside button{background:none;border:0;color:var(--ink);display:flex;align-items:center;gap:10px;position:relative;width:100%;text-align:left;padding:5px 8px;min-height:45px;font-weight:700;letter-spacing:-.35px;border-radius:4px}
+aside img{width:36px;height:36px;object-fit:contain;transition:transform 140ms}
+aside button:hover img{transform:rotate(-7deg) scale(1.08)}
+aside button:hover{background:#e6ddc9}
+aside button[aria-current=true]{background:var(--ink);color:var(--paper)}
+aside button[aria-current=true] img{filter:drop-shadow(0 1px 0 #fff5db)}
+article{min-width:0}
+.heading{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:4px 20px;margin-bottom:16px}
+.heading h2{font:900 34px/1.35 "Pretendard","Malgun Gothic",sans-serif;letter-spacing:-1.4px}
+.heading p{font-weight:700;color:var(--accent);font-size:14px;margin-bottom:3px}
+#meter{font-weight:700;font-size:15px;color:var(--brown)}
+.scene{display:grid;grid-template-columns:minmax(0,2.2fr) minmax(230px,1fr);gap:22px;align-items:start}
+figure{margin:0}
+.screen{position:relative;aspect-ratio:16 / 9;background:#15192b;border-radius:5px;overflow:hidden}
+video{display:block;width:100%;height:100%;object-fit:cover}
+.controls,.versions{display:flex;gap:12px;margin-top:11px;align-items:center;flex-wrap:wrap}
+video[hidden]{display:none}
+.versions{gap:5px}
+.versions button{border:1px solid #887860;background:transparent;font-weight:700;font-size:14px;border-radius:4px;padding:5px 11px}
+.versions button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.versions button:hover{box-shadow:0 2px 0 var(--ink)}
+kbd{font:inherit;opacity:.82;margin-left:3px;font-size:12px}
+.versions span{font-size:13px;margin-left:6px;color:var(--brown)}
+@media(max-width:560px){.versions span{flex-basis:100%;margin-left:0}}
+#play{background:var(--ink);padding:8px 17px;border:0;border-radius:4px;color:white;font-weight:700}
+#play:hover{background:var(--blue)}
+.controls label{font-size:14px;display:flex;align-items:center;gap:4px}
+input{accent-color:var(--blue);width:16px;height:16px}
+#where{margin-left:auto;font-size:13px;font-variant-numeric:tabular-nums;color:var(--brown)}
+hr{border:0;border-top:1px solid var(--rule);margin:16px 0}
+.notes{padding:13px 0 0}
+#hint{font-size:17px;font-weight:700;margin:4px 0 19px;line-height:1.75}
+strong{color:var(--accent)}
+dl{margin:0;font-size:14px}
+dl div{display:flex;justify-content:space-between;gap:10px;line-height:2.1}
+dt{color:var(--brown)}
+dd{margin:0;font-weight:bold;text-align:right;font-variant-numeric:tabular-nums}
+#fast{color:var(--brown);font-size:13px;line-height:1.7;margin-top:13px;overflow-wrap:anywhere}
+#fast b{color:var(--blue);padding-right:5px}
+#duet{font-size:14px;font-weight:700;color:var(--blue)}
+#duet:not([hidden]){display:inline-block;margin-top:12px}
+.section{border-top:1.5px solid var(--ink);margin-top:23px;padding-top:14px}
+.section h3{font-size:17px;display:flex;align-items:baseline;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.section h3 span{color:var(--brown);font-weight:400;font-size:13px}
+.strip{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));margin:14px 0 12px;gap:8px}
+.strip a{display:flex;flex-direction:column;align-items:center;text-decoration:none;font-size:14px;font-weight:700;gap:7px}
+.strip img{aspect-ratio:1;object-fit:contain;padding:9px;width:100%;background:var(--paper);border-radius:3px;transition:transform .18s ease}
+.strip a:hover img{transform:translateY(-4px);box-shadow:0 2px 0 var(--accent)}
+#drills{margin:16px 0 4px;font-size:14px;line-height:1.7;color:var(--brown)}
+#drills nav{gap:4px 18px;margin-top:5px;font-weight:700}
+#drills button{background:none;text-decoration:underline;text-underline-offset:4px;border:0;padding:3px 0;color:var(--blue)}
+#drillPath{width:100%;height:auto;padding:6px;color:var(--ink);border:1px solid var(--rule);background:var(--paper)}
+#drillStatus{font-size:13px}
+footer{color:var(--brown);font-size:13px;line-height:1.8;margin-top:20px}
+@media(max-width:1070px){.book{grid-template-columns:188px 1fr;gap:22px}aside{padding-right:11px}aside button{font-size:14px;gap:6px}main{padding:16px 18px 36px}.notes{padding:0}#hint{font-size:15px;margin-bottom:8px}hr{margin:9px 0}.scene{gap:14px}}
+@media(max-width:940px){.scene{display:block}.notes{margin-top:18px}dl{display:flex;flex-wrap:wrap;gap:5px 20px}#hint{font-size:16px}#fast{margin-top:9px}}
+@media(max-width:745px){.book{display:block}aside{display:flex;align-items:center;gap:4px;overflow-x:auto;padding:4px 0 8px;border:none;margin-bottom:15px}aside button{width:auto;flex:none;padding:5px 11px}aside h3{display:none}aside img{width:30px;height:30px}.heading h2{font-size:25px}.strip{grid-template-columns:repeat(4,1fr)}#where{display:none}header{gap:7px}header a{font-size:13px}.section h3{gap:6px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<p>이 도감에는 개편 전의 채보와 그림이 남아 있습니다. <a href="journey.html">현재 보스의 전용 기술 57가지 보기</a></p>
+<header><h1><span>BeatMonster</span>보스 도감</h1><nav><a href="../../.local/previews/boss-reel.mp4">전투 12개 이어 보기</a><a href="../../.local/previews/ink-motion.mp4">테두리 수정 전후</a><a href="stage-art.md">맵 그림 고치는 법</a></nav></header>
+<div class="book">
+<aside id="cast" aria-label="무대별 보스"></aside>
+<article>
+<div class="heading"><div aria-live="polite"><p id="stage"></p><h2 id="title"></h2></div><div id="meter"></div></div>
+<div class="scene">
+<figure>
+<div class="screen"><video id="clip" playsinline controls preload="auto" aria-label="선택한 전투의 자동 연주" src="../../.local/previews/boss-reel.mp4"></video>
+<video id="previous" playsinline controls preload="metadata" hidden aria-label="속도와 타수를 바꾸기 전 채보" src="../../.local/previews/boss-before.mp4"></video></div>
+<div class="versions" role="group" aria-label="같은 장면에서 채보 바꾸기"><button type="button" id="old" aria-pressed="false" aria-keyshortcuts="a">이전 채보 <kbd>A</kbd></button><button type="button" id="new" aria-pressed="true" aria-keyshortcuts="s">현재 채보 <kbd>S</kbd></button><span>재생 중에도 바꿀 수 있습니다.</span></div>
+<div class="controls"><button type="button" id="play">이 장면 재생</button><label><input id="loop" type="checkbox">구간 반복</label><span id="where"></span></div>
+</figure>
+<section class="notes"><strong>현재 채보에서 칠 박</strong>
+<p id="hint"></p>
+<hr>
+<dl>
+<div><dt>전체 입력</dt><dd id="count"></dd></div>
+<div><dt>긴 방어</dt><dd id="holds"></dd></div>
+<div><dt>속공</dt><dd id="darts"></dd></div>
+<div><dt>비행 시간 중앙값</dt><dd id="ms"></dd></div>
+</dl>
+<p id="fast"></p>
+<a id="duet" hidden href="../../.local/previews/dart-compare.mp4">같은 세 구절을 위아래로 보기</a>
+</section>
+</div>
+<section class="section">
+<h3>자세와 탄막<span>그림을 누르면 투명 PNG가 원래 크기로 열립니다.</span></h3>
+<div class="strip" id="strip"></div>
+</section>
+<section id="drills" hidden>
+<p><strong>첫 여덟 마디 직접 치기</strong> <span id="drillGuide">연습 파일을 저장한 뒤 게임의 <b>레벨 에디터 → 열기</b>에서 불러오고 F5를 누르세요.</span></p>
+<nav aria-label="폭풍 속 교대전 연습 파일">
+<a download href="../examples/flight/A%20이전%20비행%2015타.json">A 이전 비행 15타</a>
+<a download href="../examples/flight/B%20빠른%20비행%2015타.json">B 빠른 비행 15타</a>
+<a download href="../examples/flight/C%20현재%20채보%2017타.json">C 현재 채보 17타</a>
+</nav>
+<p role="status" id="drillStatus"></p>
+<input type="text" id="drillPath" aria-label="연습 파일 경로" readonly hidden>
+</section>
+<footer>
+<p>위아래 화살표로 보스를 고릅니다. A와 S로 속도와 타수를 바꾸기 전후를 비교합니다. 같은 게임에서 보스 그림을 맞춰 두 채보를 1배속으로 녹화했습니다. 분열 전 몸체와 배경 장식은 빼고 긴 방어는 한 번으로 셉니다. 비행 시간은 발사부터 첫 접촉까지입니다.</p>
+<p>직접 덧그리려면 게임에서 <b>레벨 에디터 → 내장 맵 → 무대 → 레이어 → 내장 그림</b>을 엽니다. 달을 감는 숲은 <b>무대 → 예제 열기</b>로 엽니다.</p>
+</footer>
+</article>
+</div>
+</main>
+<script>
+"use strict";
+const rows = [
+    {"id":"Sparrow","title":"짚단 사범","stage":"검을 드는 법","level":"FirstSteps","beat":31.4,"from":0,"duration":4.8,"hint":"훈련용 짚단은 베고 작은 나무 방패는 튕긴다.","bpm":140,"meter":4,"notes":12,"holds":1,"darts":[],"ms":964,"oldMs":1179,"old":12},
+    {"id":"SlimePrince","title":"이슬 왕자","stage":"풀잎을 가르는 박자","level":"SlimeRush","beat":2.8,"from":4.8,"duration":4.9,"hint":"4박과 6박에 두 번 벤다. 10박에는 왕자가 손을 모으는 걸 보고 짧은 속공을 끊는다.","bpm":140,"meter":4,"notes":90,"holds":3,"darts":[10,30,48,78,108,146,178,192],"ms":750,"oldMs":1286,"old":78},
+    {"id":"Toadstool","title":"갓칼 대장","stage":"갓 아래의 결투","level":"MushroomDuel","beat":73.9,"from":9.7,"duration":5.6,"hint":"79.5박에 베고 반 박 뒤에 칼을 맞댄다. 금빛이 검 끝에 모이는 81.5박까지 버틴다.","bpm":180,"meter":4,"notes":143,"holds":5,"darts":[11,27,38,60,93.5,124,134,170,178,190,221.5,245.5,271,288],"ms":750,"oldMs":1000,"old":125},
+    {"id":"HillColossus","title":"꽃등바위","stage":"거인의 발걸음","level":"StoneChain","beat":148.4,"from":15.3,"duration":5.1,"hint":"152박부터 네 박 동안 돌주먹을 버틴다. 159박에 혼자 날아오는 바위는 벤다.","bpm":150,"meter":4,"notes":148,"holds":6,"darts":[15,31,54,71,87,114,127,159,174,188,222,238,256],"ms":750,"oldMs":1200,"old":130},
+    {"id":"StormDrake","title":"벼락도마뱀","stage":"폭풍 속 교대전","level":"StormRelay","beat":2.8,"from":20.4,"duration":5.6,"hint":"베기, 방어, 속공을 세 번 되풀이한다. 7박과 11박, 15박이 같은 간격이다.","bpm":180,"meter":4,"notes":98,"holds":8,"darts":[7,11,15,30,50,63,82,94,102.5,106.5,114,124,158,166,192],"ms":750,"oldMs":1000,"old":87},
+    {"id":"FlowerHare","title":"꽃잎 왈츠","stage":"꽃밭의 세 걸음","level":"WaltzMeadow","beat":7.4,"from":26,"duration":5,"hint":"세 박을 세면서 마지막 베기를 준비한다. 토끼가 웅크리면 짧게 파고든다.","bpm":110,"meter":3,"notes":38,"holds":2,"darts":[11,35,56,68],"ms":750,"oldMs":1364,"old":33},
+    {"id":"SteamCrab","title":"태엽집게","stage":"톱니의 심장","level":"GearHeart","beat":66.5,"from":31,"duration":5.7,"hint":"68박부터 0.75박씩 간격을 두고 베기, 방어, 베기 순으로 친다. 71박에 속공이 따라온다.","bpm":118,"meter":4,"notes":92,"holds":6,"darts":[7,23,38,50,71,76,87,107,115,142,156],"ms":763,"oldMs":1271,"old":78},
+    {"id":"MirrorJester","title":"거울 광대","stage":"거울 무도회","level":"MirrorBall","beat":77.15,"from":36.7,"duration":5.5,"hint":"하얀 가면과 파란 가면이 섞인다. 79박의 짧은 베기 뒤에는 바로 방어한다.","bpm":140,"meter":4,"notes":122,"holds":5,"darts":[10,22,30,39.5,59.5,79,86,94,111,138,150,182,198,206,220],"ms":750,"oldMs":1286,"old":106},
+    {"id":"LakeKoi","title":"꿈꾸는 비단잉어","stage":"잠든 호수","level":"StillWater","beat":13.4,"from":42.2,"duration":5.4,"hint":"느린 곡이지만 15박의 연꽃은 반 초 안에 온다. 그다음 물결은 두 박 동안 막는다.","bpm":78,"meter":4,"notes":43,"holds":5,"darts":[15,27,43,69],"ms":865,"oldMs":1731,"old":37},
+    {"id":"IronRam","title":"철문지기","stage":"성문을 여는 검","level":"Gatekeeper","beat":129.6,"from":47.6,"duration":5.9,"hint":"138박에 열쇠를 밀어낸 뒤 한 박 만에 탑을 친다. 방어 두 번에 베기 한 번으로 잇는다.","bpm":158,"meter":4,"notes":102,"holds":5,"darts":[11,23,30,59,70,78,86,103,127,139,163,172],"ms":759,"oldMs":1139,"old":88},
+    {"id":"BellWraith","title":"열세 시의 종지기","stage":"열세 번째 종","level":"BellThirteen","beat":103,"from":53.5,"duration":5.8,"hint":"세 박, 네 박, 세 박, 세 박으로 나눈다. 마지막 종을 베면 종지기가 쓰러진다.","bpm":167,"meter":13,"notes":54,"holds":2,"darts":[16,23,36,51,75,88,107,114],"ms":719,"oldMs":1078,"old":46},
+    {"id":"MoonOwl","title":"달시계 부엉이","stage":"달을 감는 숲","level":"ClockForest","beat":34.75,"from":59.3,"duration":5.65,"hint":"39박에 초승달 검을 받는다. 분침이 다섯 번 움직이는 동안 버티고 44박에 튕겨 낸다.","bpm":167,"meter":13,"notes":54,"holds":2,"darts":[16,23,36,51,75,88,107,114],"ms":719,"oldMs":1078,"old":46}
+];
+const byId = id => document.getElementById(id);
+const latest=byId("clip"), earlier=byId("previous"), aside=byId("cast"), buttons=[];
+let video=latest, frame=0;
+const path = (item,part) => "../../Assets/03.Graphics/Boss/Cast/"+item.id+"/"+item.id+"_"+part+".png";
+const poses = [["Ready","대기"],["Windup","준비"],["Strike","발사"],["Down","쓰러짐"],["Cut","베기"],["Guard","방어"],["Weapon","긴 방어"]];
+const compiled = new Map(rows.map((item,i)=>[item.id,i]));
+let current=0;
+function followSelection() {
+    if(innerWidth>745||!buttons[current])return;
+    const area=aside.getBoundingClientRect(), b=buttons[current].getBoundingClientRect();
+    if (b.left<area.left||b.right>area.right)aside.scrollLeft+=b.left-area.left-(area.width-b.width)/2;
+}
+addEventListener("resize",followSelection);
+function cue(time,resume) {
+    const target=video;
+    if(!resume)target.pause();
+    if(target.readyState===0)target.preload="auto";
+    target.currentTime=time;
+    if (resume) target.play().catch(()=>{});
+}
+function compare(next) {
+    if(video===next)return;
+    const resume=!video.paused;
+    const row=rows[current];
+    let t=video.currentTime;
+    if (t<row.from || t>=row.from+row.duration)t=row.from+.14;
+    video.pause();
+    next.muted=video.muted;
+    next.volume=video.volume;
+    next.playbackRate=video.playbackRate;
+    video.hidden=true;
+    video=next;
+    video.hidden=false;
+    byId("old").setAttribute("aria-pressed",String(video===earlier));
+    byId("new").setAttribute("aria-pressed",String(video===latest));
+    cue(t,resume);
+}
+byId("old").onclick=()=>compare(earlier);
+byId("new").onclick=()=>compare(latest);
+function select(index,keepPlaying=false,write=true,seek=true) {
+    current=(index+rows.length)%rows.length;
+    const row=rows[current];
+    buttons.forEach((b,i)=>b.setAttribute("aria-current",String(i===current)));
+    byId("stage").textContent=(current<5?"추격전":current<11?"시계탑":"무대 예제")+"  "+row.stage;
+    byId("title").textContent=row.title;
+    byId("meter").textContent=row.bpm+" BPM　 "+row.meter+"박자";
+    byId("hint").textContent=row.hint;
+    byId("drills").hidden=byId("duet").hidden=row.id!=="StormDrake";
+    byId("count").textContent=(row.old===row.notes?"":row.old+" → ")+row.notes+"타";
+    byId("holds").textContent=row.holds+"회";
+    byId("darts").textContent=row.darts.length+"타";
+    byId("ms").textContent=row.oldMs+" → "+row.ms+"ms";
+    byId("where").textContent="1배속 자동 연주";
+    byId("fast").replaceChildren();
+    if (row.darts.length) {
+        const caption=document.createElement("b");
+        caption.textContent="속공이 닿는 박";
+        byId("fast").append(caption, row.darts.join(", "));
+    } else byId("fast").textContent="첫 연습에서는 속공이 나오지 않습니다.";
+    byId("strip").replaceChildren(...poses.map(([key,label])=>{
+        const link=document.createElement("a"), image=new Image();
+        link.href=path(row,key);link.target="_blank";link.rel="noopener";
+        image.src=link.href;image.alt=row.title+" "+label;
+        link.append(image,label);return link;
+    }));
+    if (write && location.hash!=="#"+row.id) {
+        try {history.replaceState(null,"","#"+row.id);} catch {location.hash=row.id;}
+    }
+    if (seek)cue(row.from+.14,keepPlaying);
+    followSelection();
+}
+rows.forEach((entry,i)=>{
+    if(i===0||i===5||i===11) {
+        const h=document.createElement("h3");
+        h.textContent=i===0?"추격전":i===5?"시계탑":"예제";
+        aside.append(h);
+    }
+    const b=document.createElement("button"), img=new Image();
+    b.type="button";b.title=entry.stage;
+    img.src=path(entry,"Ready");img.alt="";
+    b.append(img,entry.title);
+    b.addEventListener("click",()=>select(i,!video.paused));
+    aside.append(b);buttons.push(b);
+});
+// 로컬 파일은 브라우저에 따라 저장 대신 현재 탭에 열리므로 편집기에 붙여 넣을 경로를 준다.
+if(location.protocol==="file:"){
+    byId("drillGuide").textContent="파일 이름을 누르면 경로가 복사됩니다. 레벨 에디터의 열기 창에 붙여 넣어 불러온 뒤 F5를 누르세요.";
+    const status=byId("drillStatus"),field=byId("drillPath");
+    for(const link of document.querySelectorAll("#drills a")){
+        const url=new URL(link.href);
+        let local=decodeURIComponent(url.pathname);
+        if(url.hostname)local="//"+url.hostname+local;
+        if(/^\/[a-z]:\//i.test(local))local=local.slice(1).replaceAll("/","\\");
+        const button=document.createElement("button");
+        button.type="button";
+        button.textContent=link.textContent;
+        button.setAttribute("aria-label",button.textContent+" 경로 복사");
+        button.onclick=async()=>{
+            field.value=local;
+            try{
+                await navigator.clipboard.writeText(local);
+                field.hidden=true;
+                status.textContent=button.textContent+" 경로를 복사했습니다.";
+            }catch{
+                status.textContent="아래에서 선택한 경로를 복사해 주세요.";
+                field.hidden=false;field.focus();field.select();
+            }
+        };
+        link.replaceWith(button);
+    }
+}
+function fromLocation(){select(compiled.get(location.hash.slice(1))??4,false,false);}
+addEventListener("hashchange",fromLocation);
+addEventListener("keydown",e=>{
+    if(e.altKey||e.metaKey||e.ctrlKey||e.isComposing||e.target===byId("drillPath"))return;
+    if(e.code==="KeyA"||e.code==="KeyS") {
+        e.preventDefault(); compare(e.code==="KeyA"?earlier:latest);return;
+    }
+    if(e.target===video||!["ArrowDown","ArrowUp"].includes(e.key))return;
+    e.preventDefault();select(current+(e.key==="ArrowDown"?1:-1),!video.paused);
+    buttons[current].focus({preventScroll:true});
+});
+byId("play").onclick=()=>cue(rows[current].from+.045,true);
+function inspect(){
+    const r=rows[current];
+    if(!video.paused&&!video.seeking&&video.currentTime>=r.from+r.duration-.045){
+        if(byId("loop").checked)video.currentTime=r.from+.045;
+        else video.pause();
+    }
+    if(!video.paused)frame=requestAnimationFrame(inspect);
+}
+for (const track of [latest,earlier]) {
+    track.addEventListener("play",()=>{
+        if(video!==track){track.pause();return}
+        const row=rows[current];
+        if(video.currentTime<row.from-.1 || video.currentTime>=row.from+row.duration-.05)video.currentTime=row.from+.045;
+        cancelAnimationFrame(frame);
+        inspect();
+    });
+    track.addEventListener("seeked",()=>{
+        if(video!==track||!video.readyState)return;
+        let i=rows.length-1;
+        while(i>0 && rows[i].from>video.currentTime+.001)i--;
+        if(i!==current)select(i,false,true,false);
+    });
+    track.addEventListener("error",()=>{if(video===track)byId("where").textContent="영상 파일을 열 수 없습니다.";});
+    track.addEventListener("ratechange",()=>{if(video===track)byId("where").textContent=video.playbackRate+"배속 자동 연주";});
+}
+fromLocation();
+</script>
+</body>
+</html>

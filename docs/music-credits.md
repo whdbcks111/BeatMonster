@@ -4,7 +4,7 @@
 
 ## 여정의 열여섯 곡
 
-[여정 음악](previews/journey.mp4)은 모두 HydroGene의 곡이다. 마을, 산길과 검은 성에서 열두 곡을 [8비트 모음집](https://hydrogene.itch.io/high-quality-8-bit-musics)에서 골랐다. 성 밖 야영지 네 곡은 [16비트 RPG 모음집](https://hydrogene.itch.io/high-quality-16-bit-music)에서 가져왔다. 두 모음집 모두 [CC0](https://creativecommons.org/publicdomain/zero/1.0/)로 상업적 이용이 가능하다. 제작자는 AI 학습에 쓰지 말아 달라고 요청한다. 이 프로젝트에서는 음악을 재생하고 채보를 만들 때 악보와 음원을 대조했다.
+[여정 음악](../.local/previews/journey.mp4)은 모두 HydroGene의 곡이다. 마을, 산길과 검은 성에서 열두 곡을 [8비트 모음집](https://hydrogene.itch.io/high-quality-8-bit-musics)에서 골랐다. 성 밖 야영지 네 곡은 [16비트 RPG 모음집](https://hydrogene.itch.io/high-quality-16-bit-music)에서 가져왔다. 두 모음집 모두 [CC0](https://creativecommons.org/publicdomain/zero/1.0/)로 상업적 이용이 가능하다. 제작자는 AI 학습에 쓰지 말아 달라고 요청한다. 이 프로젝트에서는 음악을 재생하고 채보를 만들 때 악보와 음원을 대조했다.
 
 8비트 모음집은 2026년 12월 27일, RPG 모음집은 29일에 받았다. [음원](../Assets/05.Sounds/Clips/BGM)은 `HydroGene - 곡명.mp3`, [악보](../Assets/Resources/ScoreMaps)는 `주소.bytes`로 보관했다. 이름만 바꿨다. 아래 표에서 BPM과 박자는 MIDI의 첫 템포와 박자표를, 재생 박은 게임에서 쓰는 길이를 뜻한다. 선곡과 전투에서는 원본 파일을 그대로 읽고 곡마다 음량을 맞춘다. 외부 음원과 옵션의 음악 음량은 그대로 둔다.
 
@@ -75,11 +75,11 @@
 | HydroRush | `e8db6f6a3133662deccfb779b4ce4f497c9a6294f135fc2632aa71c31f416b25` | `3a75dd9065b0f86c3d94045f95326837c2b6d111870f30dc79e56b6ec385eb98` |
 | HydroDarkness | `3d46e9b05921da0e171fb4e700074bec63a3bc1533a42200626627aa6df15441` | `270c5ba34d83368fea7aca2f31e010102f5fd84716fa9be5b3c6e30b754d7e75` |
 
-[여덟 마디 비교 영상](previews/duel-comparison.mp4)에는 기존 1-2의 Platform Shoes가 나온다. [브라우저에서 전환할 원본 소리](previews/duel-original.m4a)는 영상의 두 번째 오디오 트랙을 다시 인코딩하지 않고 분리한 파일이다.
+[여덟 마디 비교 영상](../.local/previews/duel-comparison.mp4)에는 기존 1-2의 Platform Shoes가 나온다. [브라우저에서 전환할 원본 소리](../.local/previews/duel-original.m4a)는 영상의 두 번째 오디오 트랙을 다시 인코딩하지 않고 분리한 파일이다.
 
 ## 전투와 결과 효과음
 
-[효과음 생성기](../Tools/Audio/export-foley.cjs)는 외부 샘플 없이 파형과 노이즈를 합성한다. [이전 시안과 새 효과음](previews/foley-ab.wav)은 0초와 4초에 같은 순서로 시작한다. 8초에 처치, 9.25초에 클리어가 나온다. 44.1kHz 모노 WAV로 저장했다.
+[효과음 생성기](../Tools/Audio/export-foley.cjs)는 외부 샘플 없이 파형과 노이즈를 합성한다. [이전 시안과 새 효과음](../.local/previews/foley-ab.wav)은 0초와 4초에 같은 순서로 시작한다. 8초에 처치, 9.25초에 클리어가 나온다. 44.1kHz 모노 WAV로 저장했다.
 
 | 파일 | 용도와 소리 |
 | --- | --- |
@@ -91,4 +91,4 @@
 | `Finisher`, `Clear` | 처치의 첫 충격과 파열, 착지, 별을 찍는 간격에 맞춘 150ms 단위 화음 |
 | `Measure` | 출력 지연을 측정하는 클릭. 재생 시작에 무음을 두지 않았다. |
 
-[세 가지 직접 입력 녹음](design/sync-review.html)은 기존 Platform Shoes를 쓴다. [마무리 영상](previews/finisher.mp4)은 순서대로 Retro Arcade Game Music, Strong Boss, Platform Shoes를 쓴다. 기본 타격음 `BaseAttack`, `BaseDefend`와 피격음, 결과의 `Coin3`, `Success`는 기존 파일이다. 새 효과음의 생성기와 원래 녹음의 출처를 구분한다.
+[세 가지 직접 입력 녹음](design/sync-review.html)은 기존 Platform Shoes를 쓴다. [마무리 영상](../.local/previews/finisher.mp4)은 순서대로 Retro Arcade Game Music, Strong Boss, Platform Shoes를 쓴다. 기본 타격음 `BaseAttack`, `BaseDefend`와 피격음, 결과의 `Coin3`, `Success`는 기존 파일이다. 새 효과음의 생성기와 원래 녹음의 출처를 구분한다.

@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>같은 여덟 마디 | BeatMonster</title>
+<style>
+:root {color-scheme:dark;--mint:#76f0d1;--gold:#ffc985;--muted:#acbdca;--hair:#2e4352}
+* {box-sizing:border-box}
+body {margin:0;background:#0a121b;color:#f1f5f7;font:15px/1.55 "Pretendard","Malgun Gothic",sans-serif;word-break:keep-all}
+main {display:grid;grid-template-columns:minmax(0,1fr) 324px;gap:clamp(20px,3vw,48px);max-width:min(1300px,calc(100vh + 260px));margin:auto;padding:26px;align-items:center;min-height:100svh}
+section,aside {min-width:0}
+a {color:var(--mint);text-underline-offset:4px}
+h1 {margin:6px 0 12px;font-size:clamp(26px,3vw,34px);line-height:1.25;letter-spacing:-.07em}
+h2 {margin:22px 0 10px;color:var(--muted);font-size:14px;font-weight:600}
+p {margin:6px 0;color:var(--muted)}
+small {letter-spacing:.1em;color:var(--mint);font-weight:700}
+figure {margin:0;border-radius:10px;overflow:hidden;position:relative;background:#101d29}
+video {display:block;width:100%;aspect-ratio:1;cursor:pointer}
+#stripe {position:absolute;left:0;width:5px;height:50%;top:50%;background:var(--mint);pointer-events:none}
+#stripe.top {top:0;background:var(--gold)}
+.row {display:flex;align-items:center;gap:8px}
+button,select {font:inherit;font-size:14px;cursor:pointer;border:1px solid var(--hair);border-radius:8px;color:#e5ecf4;background:#152330;padding:9px 12px;line-height:1.45}
+button:hover,select:hover {background:#233747}
+button:disabled {opacity:.4;cursor:default}
+:focus-visible {outline:2px solid white;outline-offset:3px}
+button[aria-pressed=true],#toggle {color:#0a1920;background:var(--mint);border-color:transparent;font-weight:700}
+#original[aria-pressed=true] {background:var(--gold)}
+input {accent-color:var(--mint)}
+#seek {margin:17px 0 10px;width:100%;cursor:pointer}
+#toggle {width:6em}
+#readout {font-variant-numeric:tabular-nums;margin-left:auto;font-weight:700;font-size:16px}
+.track {display:grid;width:100%;grid-template-columns:1fr auto;align-items:center;text-align:left;margin:7px 0;padding:11px 14px}
+.track strong {font-size:18px}
+.landmarks {display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.landmarks button {text-align:left}
+.landmarks b {display:block;font-size:16px;font-variant-numeric:tabular-nums}
+#note {color:var(--gold)}
+.help,footer {font-size:13px;color:var(--muted);margin:14px 0 0}
+footer {display:flex;gap:18px;border-top:1px solid var(--hair);padding-top:13px}
+label {cursor:pointer;white-space:nowrap}
+@media(max-width:900px){
+ main {display:flex;flex-direction:column;padding:16px;max-width:680px;gap:20px;justify-content:center}
+ section,aside {width:100%}
+ aside {display:contents}
+ header {order:-1;align-self:start}
+ .settings {width:100%}
+ h1 {margin-bottom:6px}
+ h2 {margin:12px 0 7px}
+ #seek {margin:13px 0 6px}
+}
+@media(max-width:480px){
+ body {font-size:14px}
+ main {padding:12px;gap:14px}
+ .row {gap:6px}
+ button,select {padding:8px;font-size:13px}
+ #readout {font-size:14px}
+ #toggle {width:5.5em}
+}
+</style>
+</head>
+<body>
+<main>
+  <section aria-label="Unity에서 녹화한 두 전투">
+    <figure>
+      <video id="movie" src="../../.local/previews/duel-comparison.mp4" preload="auto" playsinline controls aria-label="위쪽은 원본 초원, 아래쪽은 추격전"></video>
+      <div id="stripe" hidden></div>
+    </figure>
+    <audio id="old" src="../../.local/previews/duel-original.m4a" preload="auto"></audio>
+    <input id="seek" type="range" min="0" max="639" value="0" step="1" aria-label="프레임 이동">
+    <div class="row">
+      <button id="toggle" disabled>재생</button>
+      <select id="speed" aria-label="재생 속도">
+        <option value=".25">¼배속</option><option value=".5">½배속</option><option value="1" selected>1배속</option>
+      </select>
+      <label><input type="checkbox" id="loop" checked>반복</label>
+      <span id="readout">64.00박</span>
+    </div>
+    <p role="status" id="note"></p>
+  </section>
+  <aside>
+    <header>
+      <small>BEATMONSTER &nbsp; / &nbsp; 180 BPM</small>
+      <h1>같은 여덟 마디</h1>
+      <p>64박부터 같은 곡을 두 채보로 연주합니다. 듣고 싶은 전투를 고르세요.</p>
+    </header>
+    <div class="settings">
+      <h2>타격음 바꾸기</h2>
+      <button class="track" id="original" aria-pressed="false"><span>위 &nbsp; 원본 초원</span><strong>48타</strong></button>
+      <button class="track" id="revised" aria-pressed="true"><span>아래 &nbsp; 갓 아래의 결투</span><strong>17타</strong></button>
+      <h2>장면에서 멈추기</h2>
+      <div class="landmarks">
+        <button data-beat="64"><b>64박</b>보스의 시범</button>
+        <button data-beat="68"><b>68박</b>첫 응답</button>
+        <button data-beat="80"><b>80박</b>검 맞대기</button>
+        <button data-beat="81.5"><b>81.5박</b>밀어내기</button>
+      </div>
+      <p>80박부터 F를 누른 채 버티는 0.5초 동안 칼과 발의 움직임을 비교해 보세요.</p>
+      <p class="help">Space로 재생과 정지, 1과 2로 소리 변경, 쉼표와 마침표로 한 프레임씩 이동합니다.</p>
+      <footer><a href="rhythm-lab.html">탄도와 리듬 실험</a><a href="../../.local/previews/duel-comparison.mp4">영상 파일</a></footer>
+    </div>
+  </aside>
+</main>
+<script src="duel-review.js"></script>
+</body>
+</html>

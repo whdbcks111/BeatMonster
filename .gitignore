@@ -73,3 +73,6 @@ crashlytics-build.properties
 
 # 채보 도구의 파이썬 캐시
 /.codex/skills/beatmonster-chart/scripts/__pycache__/
+
+# 전투 녹화, 비교 화면과 시험 녹음
+/.local/

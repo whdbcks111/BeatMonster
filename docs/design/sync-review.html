@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BeatMonster 타격음 비교</title>
+<style>
+:root {color-scheme:dark;--paper:#111c26;--rule:#334452;--ink:#f2f3ed;--dim:#aab9c5;--key:#94e8cd}
+* {box-sizing:border-box}
+body {margin:0;color:var(--ink);background:#0a121b;font:15px/1.65 "Pretendard","Malgun Gothic",sans-serif;word-break:keep-all}
+main {max-width:960px;width:94%;margin:0 auto;padding:6vh 0}
+header,.line,nav {display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header {justify-content:space-between;gap:8px;font-size:14px}
+h1,h2,p {margin:0}
+h1 {font-size:clamp(25px,4.5vw,39px);letter-spacing:-.055em;margin:20px 0 2px;line-height:1.3}
+p,header,footer {color:var(--dim)}
+nav {margin:22px 0 12px}
+button {font:inherit;font-weight:600;cursor:pointer;color:inherit;background:var(--paper);border-radius:6px;border:1px solid var(--rule);padding:8px 16px}
+button:hover {border-color:var(--key)}
+a {color:var(--key);text-underline-offset:4px}
+[aria-pressed=true],#play {color:#0a211f;background:var(--key);border-color:var(--key)}
+button:focus-visible, input:focus-visible {outline:2px solid white;outline-offset:3px}
+figure {margin:0;background:var(--paper);border:1px solid var(--rule);border-radius:8px;padding:15px 20px}
+svg {display:block;width:100%;height:145px;overflow:visible;cursor:pointer;touch-action:pan-y}
+figcaption,.caption {color:var(--dim);font-size:14px}
+figcaption span {display:inline-block;margin-right:15px}
+input {accent-color:var(--key);cursor:pointer}
+#seek {display:block;width:100%;margin:0 0 16px}
+#play {min-width:6.7em}
+output {font:600 15px Consolas,monospace;font-variant-numeric:tabular-nums}
+label {cursor:pointer}
+.rate {margin-left:auto}
+select {font:inherit;color:inherit;background:#172636;border:1px solid var(--rule);padding:5px;border-radius:4px}
+#desc {margin-top:14px;color:var(--ink)}
+aside {border-top:1px solid var(--rule);margin-top:24px;padding-top:17px}
+h2 {font-size:19px;letter-spacing:-.035em}
+audio[controls] {width:100%;height:38px;margin:10px 0 6px;display:block}
+aside button {font-size:14px;line-height:1.3}
+.pair {border-top:1px solid var(--rule);margin:16px 0 6px;padding-top:16px}
+.pair label {font-weight:600}
+.pair select {margin-left:5px}
+.pair button {min-width:7em}
+.pair button.last {border-color:var(--key);color:var(--key)}
+.pair a {margin-left:auto;font-size:14px}
+footer {margin-top:24px;font-size:13px}
+#error {color:#ffb7ad}
+@media(max-width:580px) {
+  main {padding:20px 0;width:93%}
+  body {font-size:14px}
+  nav,.line {gap:6px}
+  nav button {padding:9px 5px;flex:1;font-size:13px}
+  figure {padding:11px}
+  button {padding:8px 10px}
+  .rate {margin-left:0}
+  output {font-size:13px}
+  figcaption span {font-size:12px;margin-right:6px}
+  .pair label {flex-basis:100%}
+  .pair select {margin-bottom:5px}
+  .pair button {min-width:6em}
+}
+</style>
+</head>
+<body>
+<main>
+<header><span>갓 아래의 결투 66~85.2박 (180 BPM)</span><a href="duel-review.html">같은 구간 영상 보기</a></header>
+<h1>누르는 시점과 타격음 비교</h1>
+<p>같은 열 번의 판정을 세 번 녹음했습니다. 재생 중에 입력을 바꿔 보세요. 위쪽 막대가 타격음, 아래쪽 점이 입력입니다.</p>
+<nav aria-label="Unity 녹음 고르기">
+  <button data-id="0" aria-pressed="true">일찍 누르기</button>
+  <button data-id="1" aria-pressed="false">늦게 누르기</button>
+  <button data-id="2" aria-pressed="false">전부 놓치기</button>
+</nav>
+<audio id="early" preload="auto" src="../../.local/previews/sync-early.wav"></audio>
+<audio id="late" preload="auto" src="../../.local/previews/sync-late.wav"></audio>
+<audio id="miss" preload="auto" src="../../.local/previews/sync-miss.wav"></audio>
+<figure>
+<figcaption><span style="color:#ffc070">▌ J 베기</span><span style="color:#79cfff">▌ F 막기</span><span style="color:#c9adff">▌ F 버티기</span><span id="dots" style="color:#94e8cd">● 입력</span></figcaption>
+<svg id="graph" role="img" aria-label="채보의 공격과 방어, 입력 시각 비교"></svg>
+<input id="seek" type="range" min="0" max="6400" value="0" step="1" aria-label="밀리초 단위로 이동">
+<div class="line">
+<button id="play">재생</button>
+<output id="pos">0.00초　66.0박</output>
+<label class="rate"><select id="rate" aria-label="재생 속도"><option value="1">1배속</option><option value="0.75">0.75배속</option><option value="0.5">0.5배속</option></select></label>
+<label><input id="repeat" type="checkbox" checked> 반복</label>
+<button id="hold">검 맞대기부터</button>
+</div>
+<p id="desc" aria-live="polite"></p>
+<p id="error" role="alert"></p>
+</figure>
+<aside id="foley">
+<h2>이번에 만든 효과음만 듣기</h2>
+<p>처음 4초는 이전 시안입니다. 베기와 방어 예고, 바위, 슬라임, 갑옷 파괴, 검 맞대기와 반격, 헛스윙 순서로 들어 보세요.</p>
+<audio id="fx" controls preload="metadata" src="../../.local/previews/foley-ab.wav"></audio>
+<div class="line"><button data-at="0">이전 시안</button><button data-at="4">새 칩 사운드</button><button data-at="8">보스 처치</button><button data-at="9.25">클리어</button></div>
+<div class="line pair">
+  <label>하나씩 비교
+    <select id="sound">
+      <option value="CueCut">베기 예고</option><option value="CueGuard">방어 예고</option>
+      <option value="Stone">바위</option><option value="Jelly">슬라임</option>
+      <option value="Break">갑옷 파괴</option><option value="Hilt">검 맞대기</option>
+      <option value="Grind">검 마찰</option><option value="ShaftDrag" data-old="Grind">창대</option>
+      <option value="ChainRattle" data-old="Grind">사슬</option><option value="ScaleCrackle" data-old="Grind">번개 비늘</option>
+      <option value="Counter">반격</option><option value="Whoosh">헛스윙</option>
+    </select>
+  </label>
+  <button id="before" aria-keyshortcuts="A">A　이전</button>
+  <button id="after" aria-keyshortcuts="S">S　현재</button>
+  <a id="wav" download>현재 WAV</a>
+</div>
+<p id="timbre" class="caption" aria-live="polite"></p>
+<audio id="sample" preload="none"></audio>
+</aside>
+<footer>
+  <p><a href="../../.local/previews/original-rapid.wav">원본 1-2의 83ms 연타 듣기</a>　처음에는 성공한 소리, 4초부터는 놓친 소리가 나옵니다.</p>
+  <p>맨 위의 세 녹음은 Unity 6.6에서 키보드 이벤트를 넣어 얻은 48 kHz 스테레오입니다. 같은 증폭과 양 끝의 짧은 페이드만 적용했습니다. 커서는 브라우저 재생 위치를 보여 줍니다. 80박에서 누르고 81.5박까지 버팁니다. 음원은 nickpanek의 Platform Shoes입니다.</p>
+</footer>
+</main>
+<script>
+"use strict";
+const $ = s => document.querySelector(s);
+const graph = $("#graph"), slider = $("#seek"), play = $("#play"), fx = $("#fx"), rate = $("#rate");
+const tracks = [$("#early"),$("#late"),$("#miss")];
+const sample = $("#sample"), sound = $("#sound");
+const notes = {
+  CueCut:"톱니파와 폭이 좁은 펄스파를 섞고, 첫 31ms를 세게 긁습니다.",
+  CueGuard:"161Hz 삼각파를 눌러 낮게 울리고 금속음을 짧게 남깁니다.",
+  Stone:"98Hz까지 떨어지는 저음에 낮은 클럭의 노이즈를 겹쳤습니다.",
+  Jelly:"첫 충돌에서 26ms 뒤에 짧은 톱니파가 한 번 더 붙습니다.",
+  Break:"충돌 직후 노이즈의 클럭을 낮춰 부서지는 조각이 떨어지도록 했습니다.",
+  Hilt:"낮은 충돌음 뒤에 서로 다른 높이의 금속음 두 개가 남습니다.",
+  Grind:"날이 맞물리며 가늘게 갈리는 소리입니다. 반 박마다 검을 미는 소리가 잘 들리도록 그 순간에는 마찰음이 작아집니다.",
+  ShaftDrag:"창대가 밀리며 나무가 긁힙니다. A로 이전에 공통으로 쓰던 마찰음을 듣고 S로 창대를 들어 보세요.",
+  ChainRattle:"사슬 고리가 하나씩 걸리며 덜컹거립니다. A는 이전 공통음이고 S는 사슬 소리입니다.",
+  ScaleCrackle:"비늘이 스칠 때 전기가 튑니다. A는 이전 공통음이고 S는 번개 비늘 소리입니다.",
+  Counter:"검이 부딪힌 지 19ms 뒤에 톱니파와 펄스파가 밀고 나옵니다.",
+  Whoosh:"헛스윙 때 바람 소리에 거친 고음을 섞습니다. 게임에서는 작게 들립니다."
+};
+const beats = [68,69.5,71.5,73.5,75.5,76,77.5,79.5,80,84];
+const actions = "FFJFJFFJHJ";
+const stamps = [
+ [67.70148,69.19542,71.19241,73.19148,75.19128,75.69115,77.19125,79.19117,79.69099,83.69107],
+ [68.34885,69.89376,71.89088,73.89135,75.89211,76.39116,77.89104,79.89006,80.39123,84.39111],
+ [68.69574,70.1929,72.19144,74.19092,76.1907,76.6901,78.19064,80.19077,80.89198,84.69006]
+];
+const details = [
+ "100~103ms 먼저 눌렀습니다. 아래 점이 막대보다 왼쪽에 있어도 검 소리는 곡의 박에 납니다.",
+ "116~131ms 늦게 눌렀습니다. 타격음이 먼저 들리고, 판정은 그 뒤에 이뤄집니다.",
+ "입력이 없습니다. 아래 가위표는 놓친 판정이 확정된 시점입니다. 타격음이 그대로 나고, 뒤이어 피격음이 납니다."
+];
+let mode=0, track=tracks[0], cursor, w=1, raf=0;
+function draw() {
+  graph.replaceChildren();
+  w=graph.getBoundingClientRect().width;
+  const x = beat => w*(beat-66)/19.2;
+  function add(tag, attrs, label) {
+    const node=document.createElementNS("http://www.w3.org/2000/svg",tag);
+    Object.entries(attrs).forEach(([key,val])=>node.setAttribute(key,val));
+    if (label!==undefined) node.textContent=label;
+    graph.appendChild(node);
+    return node;
+  }
+  function line(x1,y1,x2,y2,stroke,width=1) {
+    return add("line",{x1,y1,x2,y2,stroke,"stroke-width":width});
+  }
+  for(let b=66;b<=85;b++){
+    line(x(b),28,x(b),134,b%2?"#243645":"#364c5a");
+    if(b%(w<500?4:2)===0) add("text",{x:x(b),y:21,fill:"#acbdca","text-anchor":b===66?"start":"middle","font-size":12},b);
+  }
+  line(0,104,w,104,"#42515c");
+  beats.forEach((b,i)=>{
+    const kind=actions[i], color=kind==="F"?"#79cfff":kind==="H"?"#c9adff":"#ffc070";
+    const px=x(b), q=x(stamps[mode][i]);
+    if(kind==="H"){line(px,57,x(81.5),57,color,8);line(x(81.5),41,x(81.5),73,"#ffc070",4);}
+    line(px,38,px,77,color,w<500?4:7);
+    line(px,79,q,112,mode===2?"#a77271":"#709c96",1.4);
+    if(mode===2){line(q-3,110,q+3,118,"#ffa59e",2);line(q+3,110,q-3,118,"#ffa59e",2);}
+    else add("circle",{cx:q,cy:114,r:w<500?3.2:4.5,fill:"#94e8cd"});
+  });
+  cursor=line(0,24,0,139,"white",2);
+  tick();
+}
+function tick() {
+  cancelAnimationFrame(raf);
+  const time=track.currentTime;
+  slider.value=Math.round(time*1000);
+  $("#pos").textContent=time.toFixed(2)+"초　"+(66+time*3).toFixed(1)+"박";
+  cursor.setAttribute("transform","translate("+(w*time/6.4)+",0)");
+  play.textContent=track.paused?"재생":"일시정지";
+  if(!track.paused) raf=requestAnimationFrame(tick);
+}
+async function start(audio) {
+  $("#error").textContent="";
+  try {await audio.play();}
+  catch(e) {if(e.name!=="AbortError") $("#error").textContent="소리를 열 수 없습니다. 저장소 안에서 이 페이지를 열고 WAV 파일을 확인하세요.";}
+}
+function seek(t) {track.currentTime=Math.max(0,Math.min(6.4,t));tick();}
+function change(i){
+  const t=track.currentTime, resume=!track.paused;
+  track.pause();
+  mode=i;track=tracks[mode];
+  document.querySelectorAll("[data-id]").forEach((b,k)=>b.setAttribute("aria-pressed",String(k===mode)));
+  $("#desc").textContent=details[mode];
+  $("#dots").textContent=mode===2?"× 실패 판정":"● 입력";
+  $("#dots").style.color=mode===2?"#ffa59e":"#94e8cd";
+  draw();seek(t);
+  if(resume)start(track);
+}
+function toggle() {
+  if(!track.paused){track.pause();return;}
+  if(track.currentTime>=6.395)seek(0);
+  sample.pause();fx.pause();start(track);
+}
+for(const t of tracks){
+  t.loop=true;
+  for(const event of ["pause","playing","ended","seeked"]) t.addEventListener(event,()=>{if(t===track)tick();});
+}
+play.addEventListener("click",toggle);
+rate.onchange=()=>tracks.forEach(t=>t.playbackRate=+rate.value);
+$("#repeat").onchange=()=>tracks.forEach(t=>t.loop=$("#repeat").checked);
+$("#hold").onclick=()=>{seek(4.20);if(track.paused)toggle();};
+slider.oninput=()=>seek(+slider.value/1000);
+graph.onclick=e=>seek(6.4*(e.clientX-graph.getBoundingClientRect().left)/w);
+document.querySelectorAll("[data-id]").forEach(b=>b.onclick=()=>change(+b.dataset.id));
+fx.onplay=()=>{track.pause();sample.pause();};
+document.querySelectorAll("[data-at]").forEach(b=>b.onclick=()=>{sample.pause();track.pause();fx.currentTime=+b.dataset.at;start(fx);});
+sound.onchange=()=>{
+  sample.pause();
+  $("#before").classList.remove("last");
+  $("#after").classList.remove("last");
+  $("#wav").href="../../Assets/Resources/BeatFoley/"+sound.value+".wav";
+  $("#timbre").textContent=notes[sound.value];
+};
+sound.onchange();
+function compare(old) {
+  track.pause();
+  fx.pause();
+  sample.pause();
+  const prior = sound.selectedOptions[0].dataset.old || sound.value;
+  sample.src=old?"../../.local/previews/foley-v1/"+prior+".wav":$("#wav").href;
+  sample.muted=fx.muted;
+  sample.volume=fx.volume;
+  $("#before").classList.toggle("last",old);
+  $("#after").classList.toggle("last",!old);
+  start(sample);
+}
+$("#before").onclick=()=>compare(true);
+$("#after").onclick=()=>compare(false);
+window.addEventListener("resize",draw);
+window.addEventListener("keydown",e=>{
+  if(e.altKey||e.ctrlKey||e.metaKey||e.repeat||e.isComposing)return;
+  if(e.target!==sound&&e.target.matches("audio,select,input"))return;
+  if(e.code==="KeyA"||e.code==="KeyS"){e.preventDefault();compare(e.code==="KeyA");}
+  if(e.target===sound)return;
+  if(["1","2","3"].includes(e.key)){e.preventDefault();change(+e.key-1);}
+  if(e.code==="Space"&&!e.target.matches("button")){e.preventDefault();toggle();}
+});
+change(0);
+</script>
+</body>
+</html>

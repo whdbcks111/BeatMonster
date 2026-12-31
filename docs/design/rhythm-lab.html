@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BeatMonster — 여덟 마디 비교</title>
+<style>
+:root{color-scheme:dark;--base:#121418;--panel:#1e2128;--line:#383d48;--ink:#f3f5fa;--muted:#afb8c6;--mint:#82e5c2;--atk:#ffbf7a;--def:#8bbcff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--base);color:var(--ink);font:15px/1.6 "Malgun Gothic",sans-serif;word-break:keep-all}
+main{max-width:1080px;margin:auto;padding:24px 24px 42px}
+header,.row,.between,.modes{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+header,.between{justify-content:space-between}
+header{padding-bottom:16px}
+h1,h2,p{margin:0}h1{font-size:clamp(20px,3vw,26px);letter-spacing:-1px}h2{font-size:16px}
+small,.muted,footer{color:var(--muted);font-size:13px}b,output{font-variant-numeric:tabular-nums}
+.brand{color:var(--mint);font:bold 12px/1.5 system-ui;letter-spacing:2px}
+button,select{font:inherit;font-size:14px;font-weight:600;min-height:40px;border:1px solid var(--line);border-radius:9px;color:var(--ink);background:var(--panel);padding:7px 13px;cursor:pointer}
+button:hover,select:hover{border-color:var(--mint)}
+button[aria-pressed=true]{background:#25473e;color:#b5ffe4;border-color:var(--mint)}
+button.primary{color:#102b22;background:var(--mint);border-color:transparent;min-width:102px}
+.modes{gap:6px} .modes button{flex:auto}
+button:disabled{opacity:.42;cursor:default}
+.block{margin-top:14px;background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+#arena{display:block;width:100%;aspect-ratio:3.6}
+.compare{padding:10px 0 4px}
+#badge{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.mono #arena,.mono #sheet{filter:grayscale(1)}
+details summary{cursor:pointer;font-size:15px;font-weight:600;padding:12px 18px}
+.names{display:grid;grid-template-columns:1fr 1fr 1.5fr;font-size:14px;text-align:center;padding:10px 0;background:#26343c;color:#f5f8fc}
+#sheet{width:100%;display:block;height:clamp(228px,37vw,355px)}
+.pad{padding:14px 18px}
+.pad + .pad{border-top:1px solid var(--line)}
+#time{font:600 14px/1.55 ui-monospace,monospace}
+#score{display:block;width:100%;height:146px;cursor:crosshair;touch-action:none}
+input{accent-color:var(--mint);cursor:pointer}
+input[type=range]{width:100%;margin:0;height:22px}
+input[type=checkbox]{height:16px;width:16px}
+label{display:flex;align-items:center;gap:5px;color:#d6dce6;font-size:13px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px}
+.legend span{white-space:nowrap}
+.a{color:var(--atk)}.d{color:var(--def)}.cue{color:var(--mint)}
+#caption{font-size:14px;color:#cdd4df;margin-top:6px}
+#info{font-size:13px}
+#status{color:#ffcf8f}
+#status:empty{display:none}
+#candidates{margin-top:10px}
+footer{margin-top:14px}
+@media(max-width:700px){main{padding:13px 10px}header{gap:12px}select#level{width:100%}.pad{padding:12px}.modes{display:grid;grid-template-columns:1fr 1fr}.modes button{padding:6px 2px}#arena{aspect-ratio:2.3}.row,.between{gap:8px}.legend{gap:9px}.row button,.row select{font-size:13px;padding:6px 9px}button.primary{min-width:76px}footer{font-size:12px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div><div class="brand">BEATMONSTER</div><h1>같은 음악, 다른 여덟 마디</h1></div>
+  <select id="level" aria-label="비교할 스테이지">
+    <option value="0">1-1　슬라임 대마왕　32–64박</option>
+    <option value="1" selected>1-2　머쉬-붐　64–96박</option>
+    <option value="2">1-3　초원의 수호자　128–160박</option>
+  </select>
+</header>
+<div class="modes" role="group" aria-label="표시할 패턴">
+  <button data-mode="old" aria-pressed="false">기존 채보</button>
+  <button data-mode="flight" aria-pressed="false">탄도만 변경</button>
+  <button data-mode="draft" aria-pressed="true">리듬 초안</button>
+  <button data-mode="hold" aria-pressed="false">검 맞대기</button>
+</div>
+<section class="block">
+  <div class="stage">
+    <canvas id="arena" width="1000" height="280" aria-label="플레이어 쪽으로 날아오는 탄과 판정점의 연출 시안"></canvas>
+  </div>
+  <div class="pad">
+    <div class="between">
+      <div class="row">
+        <button id="play" class="primary">재생</button>
+        <button id="rewind">처음으로</button>
+        <select id="speed" aria-label="재생 속도"><option value="1">1배속</option><option value=".75">0.75배속</option><option value=".5">0.5배속</option></select>
+      </div>
+      <div class="row"><label><input id="guide" type="checkbox" checked>타격음</label><label><input id="loop" type="checkbox" checked>반복</label></div>
+      <output id="time"></output>
+    </div>
+    <div class="between compare">
+      <div class="row">
+        <label><input id="run" type="checkbox" checked>추격전</label>
+        <label><input id="impact" type="checkbox" checked>타격 연출</label>
+        <label><input id="camera" type="checkbox" checked>배경 시차</label>
+        <label><input id="shine" type="checkbox" checked>외곽광</label>
+        <label><input id="sameSkin" type="checkbox">같은 그림</label>
+        <label><input id="gray" type="checkbox">흑백</label>
+      </div>
+      <div id="badge"></div>
+    </div>
+    <input id="position" type="range" min="0" max="32" step=".01" value="0" aria-label="여덟 마디 내 재생 위치">
+    <p id="status" role="alert"></p>
+    <div class="between">
+      <div class="legend"><span class="d">✦ 튕기기</span><span class="a">◆ 베기</span><span class="cue">○ 보스 시범</span><span>━ 버티기</span></div>
+      <b id="info"></b>
+    </div>
+    <canvas id="score" aria-label="음원 강세와 원본, 선택한 패턴의 8마디를 비교하는 타임라인"></canvas>
+    <h2 id="summary"></h2>
+    <p id="caption"></p>
+  </div>
+  <div class="pad">
+    <div class="between">
+      <div><h2>같은 곡에서 박의 기준 비교</h2><p class="muted" id="bpm"></p></div>
+      <div class="row"><label for="tick">클릭음</label><select id="tick"></select></div>
+    </div>
+    <p id="candidates" class="muted"></p>
+  </div>
+</section>
+<details class="block" id="shapes">
+  <summary>세 보스의 외곽광과 버티기 비교</summary>
+  <p class="muted">위의 ‘같은 그림’을 켜면 같은 스프라이트에 베기와 방어를 각각 입힙니다. 가늘고 따뜻한 빛은 J, 두꺼운 청록빛은 F입니다. 도형은 타임라인에서만 씁니다.</p>
+  <div id="lineup">
+    <div class="names"><b>베기</b><b>튕기기</b><b>버티기</b></div>
+    <canvas id="sheet" aria-label="슬라임, 버섯, 수호자 순서로 따뜻한 빛, 두꺼운 청록빛, 이어진 몸이나 대검을 비교합니다."></canvas>
+  </div>
+</details>
+<footer><a style="color:#76f0d1" href="duel-review.html">실제 Unity 전투에서 원본 48타와 개편한 17타 비교하기</a><br>기존 곡과 그림을 활용한 자동 시연입니다. 여기서 보는 빛은 Unity의 셰이더를 웹에서 간략히 재현한 것입니다. 추격전, 타격 연출과 배경 시차는 같은 박에서 따로 비교할 수 있습니다. 타격음은 정답 가이드입니다. 입력과 점수는 판정하지 않습니다.</footer>
+</main>
+<audio id="music" preload="auto"></audio>
+<script src="rhythm-examples.js"></script>
+<script src="combat-art.js"></script>
+<script src="rough-motion.js"></script>
+<script src="chase.js"></script>
+<script src="rhythm-lab.js"></script>
+</body>
+</html>
